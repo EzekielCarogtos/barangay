@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "name": "Free Vaccination Drive",
+    "category": "health",
+    "description": "Free COVID-19, flu, and pneumonia vaccines for all residents",
+    "schedule": "Every Tuesday and Thursday",
+    "time": "8:00 AM - 3:00 PM",
+    "location": "Barangay Health Center",
+    "status": "active",
+    "capacity": 100,
+    "registered": 45
+  },
+  {
+    "id": 2,
+    "name": "Youth Sports League",
+    "category": "youth",
+    "description": "Basketball, volleyball, and badminton tournaments for youth",
+    "schedule": "Every Saturday",
+    "time": "2:00 PM - 6:00 PM",
+    "location": "Barangay Court",
+    "status": "active",
+    "capacity": 50,
+    "registered": 32
+  },
+  {
+    "id": 3,
+    "name": "Senior Citizen Social Dining",
+    "category": "senior",
+    "description": "Weekly social gathering with free lunch for senior citizens",
+    "schedule": "Every Friday",
+    "time": "11:00 AM - 1:00 PM",
+    "location": "Multi-purpose Hall",
+    "status": "active",
+    "capacity": 80,
+    "registered": 67
+  },
+  {
+    "id": 4,
+    "name": "Computer Literacy Program",
+    "category": "youth",
+    "description": "Free basic computer skills training for youth and adults",
+    "schedule": "Monday, Wednesday, Friday",
+    "time": "1:00 PM - 4:00 PM",
+    "location": "Computer Lab",
+    "status": "active",
+    "capacity": 30,
+    "registered": 28
+  },
+  {
+    "id": 5,
+    "name": "Urban Gardening Workshop",
+    "category": "livelihood",
+    "description": "Learn urban gardening techniques with free seeds",
+    "schedule": "Every Saturday",
+    "time": "7:00 AM - 9:00 AM",
+    "location": "Community Garden",
+    "status": "active",
+    "capacity": 40,
+    "registered": 25
+  },
+  {
+    "id": 6,
+    "name": "Nutrition & Feeding Program",
+    "category": "health",
+    "description": "Supplementary feeding for malnourished children",
+    "schedule": "Starts January 15",
+    "time": "10:00 AM - 12:00 PM",
+    "location": "Barangay Hall",
+    "status": "upcoming",
+    "capacity": 60,
+    "registered": 18
+  }
+]

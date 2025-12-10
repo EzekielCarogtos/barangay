@@ -1,0 +1,992 @@
+{% extends "base.html" %}
+
+{% block title %}Officials Directory{% endblock %}
+
+{% block content %}
+<div class="services-container">
+    <div class="services-header">
+        <h1><i class="fas fa-address-book"></i> Barangay Officials Directory</h1>
+        <p>Contact information for barangay officials and departments</p>
+    </div>
+    
+    <div class="directory-search">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search officials by name, position, or department...">
+        </div>
+    </div>
+    
+    <div class="emergency-contacts">
+        <h2><i class="fas fa-exclamation-triangle"></i> Emergency Contacts</h2>
+        <p class="section-subtitle">For immediate assistance, contact these emergency services</p>
+        <div class="emergency-grid">
+            <div class="emergency-card police">
+                <div class="emergency-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>Police Station</h3>
+                <p class="emergency-number">911 / (02) 8-723-0401</p>
+                <p class="emergency-desc">24/7 Emergency Hotline</p>
+                <button class="emergency-btn" onclick="window.location.href='tel:911'">
+                    <i class="fas fa-phone"></i> Call Now
+                </button>
+            </div>
+            
+            <div class="emergency-card fire">
+                <div class="emergency-icon">
+                    <i class="fas fa-fire"></i>
+                </div>
+                <h3>Fire Station</h3>
+                <p class="emergency-number">(02) 8-426-0219</p>
+                <p class="emergency-desc">Fire & Rescue Services</p>
+                <button class="emergency-btn" onclick="window.location.href='tel:0284260219'">
+                    <i class="fas fa-phone"></i> Call Now
+                </button>
+            </div>
+            
+            <div class="emergency-card hospital">
+                <div class="emergency-icon">
+                    <i class="fas fa-ambulance"></i>
+                </div>
+                <h3>Nearest Hospital</h3>
+                <p class="emergency-number">(02) 8-531-0021</p>
+                <p class="emergency-desc">Medical Emergency</p>
+                <button class="emergency-btn" onclick="window.location.href='tel:0285310021'">
+                    <i class="fas fa-phone"></i> Call Now
+                </button>
+            </div>
+            
+            <div class="emergency-card disaster">
+                <div class="emergency-icon">
+                    <i class="fas fa-life-ring"></i>
+                </div>
+                <h3>Disaster Management</h3>
+                <p class="emergency-number">911-1406</p>
+                <p class="emergency-desc">NDRRMC Hotline</p>
+                <button class="emergency-btn" onclick="window.location.href='tel:9111406'">
+                    <i class="fas fa-phone"></i> Call Now
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="officials-directory">
+        <div class="section-header">
+            <h2><i class="fas fa-users"></i> Barangay Officials</h2>
+            <div class="section-count">{{ officials|length }} Officials</div>
+        </div>
+        <p class="section-subtitle">Contact our barangay officials for assistance and services</p>
+        
+        <div class="officials-grid" id="officialsList">
+            {% for official in officials %}
+            <div class="official-card">
+                <div class="official-card-header">
+                    <div class="official-avatar">
+                        {% if official.photo %}
+                        <img src="{{ official.photo }}" alt="{{ official.name }}">
+                        {% else %}
+                        <div class="avatar-placeholder">
+                            {% set name_parts = official.name.split() %}
+                            {% set initials = name_parts[0][0] %}
+                            {% if name_parts|length > 1 %}
+                                {% set initials = initials + name_parts[1][0] %}
+                            {% endif %}
+                            {{ initials|upper }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="official-badge">
+                        <i class="fas fa-star"></i> {{ official.position }}
+                    </div>
+                </div>
+                
+                <div class="official-info">
+                    <h3>{{ official.name }}</h3>
+                    <p class="official-department">
+                        <i class="fas fa-building"></i> {{ official.department if official.department else 'Barangay Office' }}
+                    </p>
+                    
+                    <div class="official-contact">
+                        {% if official.phone %}
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <div class="contact-details">
+                                <span class="contact-label">Phone</span>
+                                <span class="contact-value">{{ official.phone }}</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if official.email %}
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="contact-details">
+                                <span class="contact-label">Email</span>
+                                <span class="contact-value">{{ official.email }}</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if official.office_hours %}
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="contact-details">
+                                <span class="contact-label">Office Hours</span>
+                                <span class="contact-value">{{ official.office_hours }}</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="official-actions">
+                    {% if official.phone %}
+                    <button class="btn-action call-btn" data-name="{{ official.name }}" data-phone="{{ official.phone }}">
+                        <i class="fas fa-phone"></i>
+                        <span>Call</span>
+                    </button>
+                    {% endif %}
+                    
+                    {% if official.email %}
+                    <button class="btn-action email-btn" data-name="{{ official.name }}" data-email="{{ official.email }}">
+                        <i class="fas fa-envelope"></i>
+                        <span>Email</span>
+                    </button>
+                    {% endif %}
+                    
+                    {% if not official.phone and not official.email %}
+                    <div class="no-contact">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Contact info unavailable</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="no-officials">
+                <i class="fas fa-user-slash"></i>
+                <h3>No Officials Available</h3>
+                <p>Officials directory is currently empty</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="department-directory">
+        <div class="section-header">
+            <h2><i class="fas fa-building"></i> Departments & Offices</h2>
+            <div class="section-count">4 Departments</div>
+        </div>
+        <p class="section-subtitle">Visit our barangay offices for specific services</p>
+        
+        <div class="departments-grid">
+            <div class="department-card">
+                <div class="department-icon">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div class="department-content">
+                    <h3>Barangay Hall</h3>
+                    <p class="department-desc">Main Administrative Office</p>
+                    <div class="department-info">
+                        <div class="info-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Main Street, Barangay Center</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-phone"></i>
+                            <span>(02) 8-123-4567</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-clock"></i>
+                            <span>Mon-Fri: 8:00 AM - 5:00 PM</span>
+                        </div>
+                    </div>
+                    <button class="department-btn" onclick="window.location.href='tel:0281234567'">
+                        <i class="fas fa-phone"></i> Contact
+                    </button>
+                </div>
+            </div>
+            
+            <div class="department-card">
+                <div class="department-icon">
+                    <i class="fas fa-heartbeat"></i>
+                </div>
+                <div class="department-content">
+                    <h3>Health Center</h3>
+                    <p class="department-desc">Medical & Health Services</p>
+                    <div class="department-info">
+                        <div class="info-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Near Barangay Hall</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-phone"></i>
+                            <span>(02) 8-123-4568</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-clock"></i>
+                            <span>Mon-Sat: 7:00 AM - 4:00 PM</span>
+                        </div>
+                    </div>
+                    <button class="department-btn" onclick="window.location.href='tel:0281234568'">
+                        <i class="fas fa-phone"></i> Contact
+                    </button>
+                </div>
+            </div>
+            
+            <div class="department-card">
+                <div class="department-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <div class="department-content">
+                    <h3>Education Office</h3>
+                    <p class="department-desc">Scholarships & Youth Programs</p>
+                    <div class="department-info">
+                        <div class="info-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Barangay Hall, 2nd Floor</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-phone"></i>
+                            <span>(02) 8-123-4569</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-clock"></i>
+                            <span>Mon-Fri: 9:00 AM - 4:00 PM</span>
+                        </div>
+                    </div>
+                    <button class="department-btn" onclick="window.location.href='tel:0281234569'">
+                        <i class="fas fa-phone"></i> Contact
+                    </button>
+                </div>
+            </div>
+            
+            <div class="department-card">
+                <div class="department-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="department-content">
+                    <h3>Security Office</h3>
+                    <p class="department-desc">Barangay Tanod & Security</p>
+                    <div class="department-info">
+                        <div class="info-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Barangay Outpost</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-phone"></i>
+                            <span>(02) 8-123-4570</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-clock"></i>
+                            <span>24/7 Operation</span>
+                        </div>
+                    </div>
+                    <button class="department-btn" onclick="window.location.href='tel:0281234570'">
+                        <i class="fas fa-phone"></i> Contact
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* General Styles */
+    .services-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    .services-header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding: 30px 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 20px;
+        color: white;
+    }
+    
+    .services-header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+    }
+    
+    .services-header p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    /* Section Styles */
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    
+    .section-header h2 {
+        font-size: 1.8rem;
+        color: #2d3748;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .section-count {
+        background: #667eea;
+        color: white;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .section-subtitle {
+        color: #718096;
+        margin-bottom: 30px;
+        font-size: 1rem;
+    }
+    
+    /* Search Box */
+    .directory-search {
+        margin: 30px 0;
+    }
+    
+    .search-box {
+        max-width: 600px;
+        margin: 0 auto;
+        position: relative;
+    }
+    
+    .search-box i {
+        position: absolute;
+        left: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #667eea;
+        font-size: 1.2rem;
+    }
+    
+    .search-box input {
+        width: 100%;
+        padding: 18px 20px 18px 60px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: white;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+    
+    .search-box input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        transform: translateY(-2px);
+    }
+    
+    .search-box input::placeholder {
+        color: #a0aec0;
+    }
+    
+    /* Emergency Contacts */
+    .emergency-contacts {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        margin-bottom: 40px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e2e8f0;
+    }
+    
+    .emergency-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 25px;
+        margin-top: 30px;
+    }
+    
+    .emergency-card {
+        padding: 30px;
+        border-radius: 15px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.3s ease;
+    }
+    
+    .emergency-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .emergency-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%);
+        z-index: 1;
+    }
+    
+    .emergency-card.police {
+        background: linear-gradient(135deg, #4299e1, #3182ce);
+    }
+    
+    .emergency-card.fire {
+        background: linear-gradient(135deg, #f56565, #e53e3e);
+    }
+    
+    .emergency-card.hospital {
+        background: linear-gradient(135deg, #48bb78, #38a169);
+    }
+    
+    .emergency-card.disaster {
+        background: linear-gradient(135deg, #ed8936, #dd6b20);
+    }
+    
+    .emergency-icon {
+        position: relative;
+        z-index: 2;
+        font-size: 3rem;
+        margin-bottom: 20px;
+        width: 70px;
+        height: 70px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .emergency-card h3 {
+        position: relative;
+        z-index: 2;
+        margin-bottom: 15px;
+        font-size: 1.5rem;
+    }
+    
+    .emergency-number {
+        position: relative;
+        z-index: 2;
+        font-size: 1.8rem;
+        font-weight: bold;
+        margin: 10px 0;
+        font-family: 'Courier New', monospace;
+    }
+    
+    .emergency-desc {
+        position: relative;
+        z-index: 2;
+        opacity: 0.9;
+        font-size: 0.95rem;
+        margin-bottom: 20px;
+    }
+    
+    .emergency-btn {
+        position: relative;
+        z-index: 2;
+        background: rgba(255, 255, 255, 0.2);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        padding: 12px 20px;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+    
+    .emergency-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+        border-color: rgba(255, 255, 255, 0.4);
+        transform: translateY(-2px);
+    }
+    
+    /* Officials Directory */
+    .officials-directory {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        margin-bottom: 40px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e2e8f0;
+    }
+    
+    .officials-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 25px;
+        margin-top: 30px;
+    }
+    
+    .official-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        border: 1px solid #e2e8f0;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .official-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+    }
+    
+    .official-card-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 25px;
+        position: relative;
+    }
+    
+    .official-avatar {
+        width: 100px;
+        height: 100px;
+        margin: 0 auto 15px;
+        border-radius: 50%;
+        overflow: hidden;
+        border: 4px solid white;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .avatar-placeholder {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #4299e1 0%, #38a169 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 2.5rem;
+        font-family: 'Arial', sans-serif;
+    }
+    
+    .official-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .official-badge {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: rgba(255, 255, 255, 0.9);
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #667eea;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        backdrop-filter: blur(5px);
+    }
+    
+    .official-info {
+        padding: 25px;
+        flex-grow: 1;
+    }
+    
+    .official-info h3 {
+        color: #2d3748;
+        font-size: 1.5rem;
+        margin-bottom: 10px;
+        text-align: center;
+    }
+    
+    .official-department {
+        color: #667eea;
+        font-weight: 500;
+        margin-bottom: 25px;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 0.95rem;
+    }
+    
+    .official-contact {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .contact-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 12px;
+        background: #f7fafc;
+        border-radius: 10px;
+        transition: background 0.3s ease;
+    }
+    
+    .contact-item:hover {
+        background: #edf2f7;
+    }
+    
+    .contact-icon {
+        width: 40px;
+        height: 40px;
+        background: #667eea;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+    
+    .contact-details {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .contact-label {
+        font-size: 0.8rem;
+        color: #718096;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 3px;
+    }
+    
+    .contact-value {
+        font-size: 0.95rem;
+        color: #2d3748;
+        font-weight: 500;
+        word-break: break-word;
+    }
+    
+    .official-actions {
+        padding: 20px 25px;
+        background: #f8fafc;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        gap: 10px;
+    }
+    
+    .btn-action {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    
+    .btn-action.call-btn {
+        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        color: white;
+    }
+    
+    .btn-action.call-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(72, 187, 120, 0.3);
+    }
+    
+    .btn-action.email-btn {
+        background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+        color: white;
+    }
+    
+    .btn-action.email-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(66, 153, 225, 0.3);
+    }
+    
+    .no-contact {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        color: #718096;
+        font-size: 0.9rem;
+        padding: 12px;
+    }
+    
+    .no-officials {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 60px 20px;
+        color: #a0aec0;
+    }
+    
+    .no-officials i {
+        font-size: 4rem;
+        margin-bottom: 20px;
+    }
+    
+    .no-officials h3 {
+        font-size: 1.5rem;
+        margin-bottom: 10px;
+        color: #718096;
+    }
+    
+    /* Department Directory */
+    .department-directory {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e2e8f0;
+    }
+    
+    .departments-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+        margin-top: 30px;
+    }
+    
+    .department-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        border: 1px solid #e2e8f0;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+    
+    .department-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+    }
+    
+    .department-icon {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 40px;
+        text-align: center;
+        color: white;
+        font-size: 3rem;
+    }
+    
+    .department-content {
+        padding: 25px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .department-card h3 {
+        color: #2d3748;
+        font-size: 1.4rem;
+        margin-bottom: 10px;
+    }
+    
+    .department-desc {
+        color: #718096;
+        margin-bottom: 20px;
+        font-size: 0.95rem;
+        line-height: 1.5;
+    }
+    
+    .department-info {
+        margin-bottom: 20px;
+        flex-grow: 1;
+    }
+    
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+        color: #4a5568;
+        font-size: 0.9rem;
+    }
+    
+    .info-item i {
+        color: #667eea;
+        width: 20px;
+        font-size: 1rem;
+    }
+    
+    .department-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 14px;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: auto;
+    }
+    
+    .department-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .services-container {
+            padding: 10px;
+        }
+        
+        .services-header {
+            padding: 20px;
+        }
+        
+        .services-header h1 {
+            font-size: 2rem;
+        }
+        
+        .emergency-contacts,
+        .officials-directory,
+        .department-directory {
+            padding: 25px;
+        }
+        
+        .emergency-grid,
+        .officials-grid,
+        .departments-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .section-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        
+        .section-count {
+            align-self: flex-start;
+        }
+        
+        .official-actions {
+            flex-direction: column;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .services-header h1 {
+            font-size: 1.7rem;
+        }
+        
+        .search-box input {
+            padding: 15px 15px 15px 50px;
+        }
+        
+        .emergency-card,
+        .official-card,
+        .department-card {
+            padding: 20px;
+        }
+        
+        .emergency-number {
+            font-size: 1.5rem;
+        }
+        
+        .official-avatar {
+            width: 80px;
+            height: 80px;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('searchInput');
+        const officialsList = document.getElementById('officialsList');
+        
+        // Add event listeners for call and email buttons
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.call-btn')) {
+                const btn = e.target.closest('.call-btn');
+                const name = btn.dataset.name;
+                const phone = btn.dataset.phone;
+                contactOfficial(name, phone);
+            }
+            
+            if (e.target.closest('.email-btn')) {
+                const btn = e.target.closest('.email-btn');
+                const name = btn.dataset.name;
+                const email = btn.dataset.email;
+                emailOfficial(name, email);
+            }
+        });
+        
+        function filterOfficials() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const officialCards = officialsList.getElementsByClassName('official-card');
+            
+            Array.from(officialCards).forEach(card => {
+                const name = card.querySelector('h3').textContent.toLowerCase();
+                const position = card.querySelector('.official-badge').textContent.toLowerCase();
+                const department = card.querySelector('.official-department').textContent.toLowerCase();
+                
+                const matchesSearch = name.includes(searchTerm) || 
+                                     position.includes(searchTerm) || 
+                                     department.includes(searchTerm);
+                
+                card.style.display = matchesSearch ? 'flex' : 'none';
+            });
+        }
+        
+        searchInput.addEventListener('input', filterOfficials);
+    });
+    
+    function contactOfficial(name, phone) {
+        if (phone && phone.trim() !== '') {
+            if (confirm(`Call ${name} at ${phone}?`)) {
+                window.location.href = `tel:${phone}`;
+            }
+        } else {
+            alert('No phone number available for ' + name);
+        }
+    }
+    
+    function emailOfficial(name, email) {
+        if (email && email.trim() !== '') {
+            window.location.href = `mailto:${email}`;
+        } else {
+            alert('No email address available for ' + name);
+        }
+    }
+</script>
+{% endblock %}

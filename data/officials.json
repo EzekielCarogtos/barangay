@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Juan Dela Cruz",
+    "position": "Barangay Captain",
+    "phone": "09123456789",
+    "email": "captain@barangay.com",
+    "office_hours": "Monday-Friday, 8:00 AM - 5:00 PM",
+    "photo": "",
+    "department": "Executive"
+  },
+  {
+    "name": "Maria Santos",
+    "position": "Barangay Secretary",
+    "phone": "09123456788",
+    "email": "secretary@barangay.com",
+    "office_hours": "Monday-Friday, 9:00 AM - 4:00 PM",
+    "photo": "",
+    "department": "Administration"
+  },
+  {
+    "name": "Pedro Reyes",
+    "position": "Barangay Treasurer",
+    "phone": "09123456787",
+    "email": "treasurer@barangay.com",
+    "office_hours": "Monday-Friday, 8:00 AM - 4:00 PM",
+    "photo": "",
+    "department": "Finance"
+  },
+  {
+    "name": "Ana Lim",
+    "position": "SK Chairman",
+    "phone": "09123456786",
+    "email": "sk.chairman@barangay.com",
+    "office_hours": "Monday-Wednesday, 1:00 PM - 5:00 PM",
+    "photo": "",
+    "department": "Youth"
+  }
+]

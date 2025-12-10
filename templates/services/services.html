@@ -1,0 +1,846 @@
+{% extends "base.html" %}
+
+{% block title %}Services{% endblock %}
+
+{% block content %}
+<div class="service-form-container">
+    <div class="services-header">
+        <h1 style="text-align: center; margin-bottom: 1.5rem; padding-top: 2rem;">
+            <i class="fas fa-concierge-bell"></i> Online Services
+        </h1>
+        <p style="text-align: center; color: #718096; margin-bottom: 3.5rem; font-size: 1.1rem;">
+            Request barangay documents and services online
+        </p>
+    </div>
+    
+    <!-- Multi-step Service Selection -->
+    <div class="form-steps" style="margin-bottom: 3.5rem; padding: 0 1rem;">
+        <div class="step active">
+            <div class="step-number">1</div>
+            <div class="step-label">Select Service</div>
+        </div>
+        <div class="step">
+            <div class="step-number">2</div>
+            <div class="step-label">Details</div>
+        </div>
+        <div class="step">
+            <div class="step-number">3</div>
+            <div class="step-label">Review & Submit</div>
+        </div>
+    </div>
+    
+    <!-- Step 1: Service Selection -->
+    <div id="step1" class="form-step active" style="padding: 0 1rem;">
+        <h2 style="color: #2d3748; margin-bottom: 2rem; font-size: 1.5rem;">
+            <i class="fas fa-list"></i> Select Service Type
+        </h2>
+        
+        <div class="service-categories">
+            <!-- Certificates & Clearances -->
+            <div class="service-category" style="margin-bottom: 3.5rem;">
+                <h3 style="color: #4a5568; margin-bottom: 2rem; display: flex; align-items: center; gap: 12px; font-size: 1.3rem; padding-bottom: 1rem; border-bottom: 2px solid #f1f5f9;">
+                    <i class="fas fa-file-contract"></i> Certificates & Clearances
+                </h3>
+                <div class="service-cards-grid">
+                    {% set certificates = [
+                        {'id': 'barangay_clearance', 'title': 'Barangay Clearance', 'desc': 'Official clearance for various purposes', 'icon': 'fa-file-alt', 'fee': 'Free'},
+                        {'id': 'certificate_of_residency', 'title': 'Certificate of Residency', 'desc': 'Proof of residency for requirements', 'icon': 'fa-house-user', 'fee': 'Free'},
+                        {'id': 'indigency_certificate', 'title': 'Certificate of Indigency', 'desc': 'For social services and benefits', 'icon': 'fa-hand-holding-heart', 'fee': 'Free'},
+                        {'id': 'business_permit', 'title': 'Business Permit', 'desc': 'Apply for barangay business permit', 'icon': 'fa-briefcase', 'fee': 'Paid'}
+                    ] %}
+                    
+                    {% for service in certificates %}
+                    <div class="service-card-selectable" data-service="{{ service.id }}">
+                        <div class="service-icon" style="margin-bottom: 1.75rem; text-align: center;">
+                            <i class="fas {{ service.icon }}" style="font-size: 2.5rem; color: #667eea; padding: 1.25rem; background: linear-gradient(135deg, #667eea10 0%, #764ba210 100%); border-radius: 15px;"></i>
+                        </div>
+                        <h3 style="color: #2d3748; margin-bottom: 1.25rem; font-size: 1.2rem; text-align: center;">
+                            {{ service.title }}
+                        </h3>
+                        <p style="color: #718096; line-height: 1.7; margin-bottom: 1.75rem; font-size: 1rem; text-align: center; padding: 0 0.5rem;">
+                            {{ service.desc }}
+                        </p>
+                        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; margin-top: auto;">
+                            <span class="service-tag" style="padding: 0.4rem 1rem; background: #f7fafc; color: #4a5568; border-radius: 20px; font-size: 0.85rem; font-weight: 500;">Document</span>
+                            <span class="service-tag {% if service.fee == 'Free' %}fee{% else %}fee paid{% endif %}" style="padding: 0.4rem 1rem; background: {% if service.fee == 'Free' %}#c6f6d5{% else %}#fed7d7{% endif %}; color: {% if service.fee == 'Free' %}#22543d{% else %}#c53030{% endif %}; border-radius: 20px; font-size: 0.85rem; font-weight: 500;">
+                                {{ service.fee }}
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Identification & Records -->
+            <div class="service-category" style="margin-bottom: 3.5rem;">
+                <h3 style="color: #4a5568; margin-bottom: 2rem; display: flex; align-items: center; gap: 12px; font-size: 1.3rem; padding-bottom: 1rem; border-bottom: 2px solid #f1f5f9;">
+                    <i class="fas fa-id-card"></i> Identification & Records
+                </h3>
+                <div class="service-cards-grid">
+                    {% set ids = [
+                        {'id': 'barangay_id', 'title': 'Barangay ID', 'desc': 'Identification card for residents', 'icon': 'fa-id-card-alt', 'fee': 'Paid'},
+                        {'id': 'cedula', 'title': 'Community Tax Certificate', 'desc': 'Community tax certificate (Cedula)', 'icon': 'fa-file-invoice-dollar', 'fee': 'Paid'},
+                        {'id': 'police_clearance', 'title': 'Police Clearance', 'desc': 'Police clearance endorsement', 'icon': 'fa-shield-alt', 'fee': 'Paid'},
+                        {'id': 'nbi_clearance', 'title': 'NBI Clearance Endorsement', 'desc': 'Barangay endorsement for NBI clearance', 'icon': 'fa-user-shield', 'fee': 'Free'}
+                    ] %}
+                    
+                    {% for service in ids %}
+                    <div class="service-card-selectable" data-service="{{ service.id }}">
+                        <div class="service-icon" style="margin-bottom: 1.75rem; text-align: center;">
+                            <i class="fas {{ service.icon }}" style="font-size: 2.5rem; color: #667eea; padding: 1.25rem; background: linear-gradient(135deg, #667eea10 0%, #764ba210 100%); border-radius: 15px;"></i>
+                        </div>
+                        <h3 style="color: #2d3748; margin-bottom: 1.25rem; font-size: 1.2rem; text-align: center;">
+                            {{ service.title }}
+                        </h3>
+                        <p style="color: #718096; line-height: 1.7; margin-bottom: 1.75rem; font-size: 1rem; text-align: center; padding: 0 0.5rem;">
+                            {{ service.desc }}
+                        </p>
+                        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; margin-top: auto;">
+                            <span class="service-tag" style="padding: 0.4rem 1rem; background: #f7fafc; color: #4a5568; border-radius: 20px; font-size: 0.85rem; font-weight: 500;">ID/Clearance</span>
+                            <span class="service-tag {% if service.fee == 'Free' %}fee{% else %}fee paid{% endif %}" style="padding: 0.4rem 1rem; background: {% if service.fee == 'Free' %}#c6f6d5{% else %}#fed7d7{% endif %}; color: {% if service.fee == 'Free' %}#22543d{% else %}#c53030{% endif %}; border-radius: 20px; font-size: 0.85rem; font-weight: 500;">
+                                {{ service.fee }}
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Appointments -->
+            <div class="service-category">
+                <h3 style="color: #4a5568; margin-bottom: 2rem; display: flex; align-items: center; gap: 12px; font-size: 1.3rem; padding-bottom: 1rem; border-bottom: 2px solid #f1f5f9;">
+                    <i class="fas fa-calendar-check"></i> Appointments & Scheduling
+                </h3>
+                <div class="service-cards-grid">
+                    {% set appointments = [
+                        {'id': 'appointment', 'title': 'Schedule Appointment', 'desc': 'Meeting with barangay officials', 'icon': 'fa-calendar-alt', 'fee': 'Free'},
+                        {'id': 'document_pickup', 'title': 'Document Pickup', 'desc': 'Schedule pickup for approved documents', 'icon': 'fa-file-export', 'fee': 'Free'}
+                    ] %}
+                    
+                    {% for service in appointments %}
+                    <div class="service-card-selectable" data-service="{{ service.id }}">
+                        <div class="service-icon" style="margin-bottom: 1.75rem; text-align: center;">
+                            <i class="fas {{ service.icon }}" style="font-size: 2.5rem; color: #667eea; padding: 1.25rem; background: linear-gradient(135deg, #667eea10 0%, #764ba210 100%); border-radius: 15px;"></i>
+                        </div>
+                        <h3 style="color: #2d3748; margin-bottom: 1.25rem; font-size: 1.2rem; text-align: center;">
+                            {{ service.title }}
+                        </h3>
+                        <p style="color: #718096; line-height: 1.7; margin-bottom: 1.75rem; font-size: 1rem; text-align: center; padding: 0 0.5rem;">
+                            {{ service.desc }}
+                        </p>
+                        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; margin-top: auto;">
+                            <span class="service-tag" style="padding: 0.4rem 1rem; background: #f7fafc; color: #4a5568; border-radius: 20px; font-size: 0.85rem; font-weight: 500;">Appointment</span>
+                            <span class="service-tag fee" style="padding: 0.4rem 1rem; background: #c6f6d5; color: #22543d; border-radius: 20px; font-size: 0.85rem; font-weight: 500;">{{ service.fee }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Step 2: Service Details -->
+    <div id="step2" class="form-step" style="display: none; padding: 0 1rem;">
+        <h2 style="color: #2d3748; margin-bottom: 2rem; font-size: 1.5rem;">
+            <i class="fas fa-info-circle"></i> Service Details
+        </h2>
+        
+        <form id="serviceDetailsForm">
+            <div class="form-group" style="margin-bottom: 2.5rem;">
+                <label for="purpose" class="required" style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; font-weight: 600; color: #2d3748; font-size: 1.1rem;">
+                    <i class="fas fa-bullseye"></i> Purpose of Request
+                </label>
+                <textarea id="purpose" rows="4" placeholder="Please specify why you need this service, including specific requirements and intended use..." style="width: 100%; padding: 1.25rem; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 1rem; resize: vertical; min-height: 140px;"></textarea>
+                <small class="form-help" style="display: block; margin-top: 0.75rem; color: #718096; font-size: 0.9rem;">Be specific to help us process your request faster</small>
+                <div class="error-message" id="purposeError" style="display: none; color: #e53e3e; margin-top: 0.5rem; font-size: 0.9rem;">Please enter the purpose of your request</div>
+            </div>
+            
+            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2.5rem;">
+                <div class="form-group">
+                    <label for="urgency" class="required" style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; font-weight: 600; color: #2d3748; font-size: 1.1rem;">
+                        <i class="fas fa-clock"></i> Urgency Level
+                    </label>
+                    <select id="urgency" style="width: 100%; padding: 1rem 1.25rem; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 1rem; background: white;">
+                        <option value="">Select urgency level</option>
+                        <option value="normal">Normal (3-5 business days)</option>
+                        <option value="urgent">Urgent (1-2 business days)</option>
+                        <option value="emergency">Emergency (Same day)</option>
+                    </select>
+                    <div class="error-message" id="urgencyError" style="display: none; color: #e53e3e; margin-top: 0.5rem; font-size: 0.9rem;">Please select urgency level</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="preferredDate" style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; font-weight: 600; color: #2d3748; font-size: 1.1rem;">
+                        <i class="fas fa-calendar"></i> Preferred Date
+                    </label>
+                    <input type="date" id="preferredDate" min="{{ now }}" style="width: 100%; padding: 1rem 1.25rem; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 1rem;">
+                    <small class="form-help" style="display: block; margin-top: 0.75rem; color: #718096; font-size: 0.9rem;">Optional: When you need it by</small>
+                </div>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 2.5rem;">
+                <label style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; font-weight: 600; color: #2d3748; font-size: 1.1rem;">
+                    <i class="fas fa-paperclip"></i> Supporting Documents (Optional)
+                </label>
+                <div class="file-upload" style="border: 2px dashed #cbd5e0; border-radius: 10px; padding: 3rem; text-align: center; background: #f8fafc; transition: all 0.3s;">
+                    <input type="file" id="attachment" accept=".pdf,.jpg,.jpeg,.png" multiple style="display: none;">
+                    <label for="attachment" class="file-label" style="cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1rem;">
+                        <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; color: #667eea;"></i>
+                        <span style="font-size: 1.1rem; color: #2d3748; font-weight: 500;">Click or drag files here</span>
+                        <small style="color: #718096; font-size: 0.95rem;">PDF, JPG, PNG up to 5MB each</small>
+                    </label>
+                </div>
+                <div id="filePreview" class="media-preview-grid" style="margin-top: 2rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 1rem;"></div>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Step 3: Review & Submit -->
+    <div id="step3" class="form-step" style="display: none; padding: 0 1rem;">
+        <h2 style="color: #2d3748; margin-bottom: 2rem; font-size: 1.5rem;">
+            <i class="fas fa-check-circle"></i> Review Your Request
+        </h2>
+        
+        <div class="card" style="background: #f8f9ff; margin-bottom: 2.5rem; padding: 2.5rem; border-radius: 15px; border-left: 6px solid #667eea;">
+            <div class="info-group" style="display: flex; justify-content: space-between; padding: 1.25rem 0; border-bottom: 1px solid #e2e8f0;">
+                <span class="info-label" style="font-weight: 600; color: #4a5568; font-size: 1.1rem;">Service Type:</span>
+                <span class="info-value" id="reviewService" style="font-weight: 500; color: #2d3748;">Not selected</span>
+            </div>
+            <div class="info-group" style="display: flex; justify-content: space-between; padding: 1.25rem 0; border-bottom: 1px solid #e2e8f0;">
+                <span class="info-label" style="font-weight: 600; color: #4a5568; font-size: 1.1rem;">Purpose:</span>
+                <span class="info-value" id="reviewPurpose" style="font-weight: 500; color: #2d3748; max-width: 60%; text-align: right;">Not provided</span>
+            </div>
+            <div class="info-group" style="display: flex; justify-content: space-between; padding: 1.25rem 0; border-bottom: 1px solid #e2e8f0;">
+                <span class="info-label" style="font-weight: 600; color: #4a5568; font-size: 1.1rem;">Urgency:</span>
+                <span class="info-value" id="reviewUrgency" style="font-weight: 500; color: #2d3748;">Not specified</span>
+            </div>
+            <div class="info-group" style="display: flex; justify-content: space-between; padding: 1.25rem 0; border-bottom: 1px solid #e2e8f0;">
+                <span class="info-label" style="font-weight: 600; color: #4a5568; font-size: 1.1rem;">Preferred Date:</span>
+                <span class="info-value" id="reviewDate" style="font-weight: 500; color: #2d3748;">Not specified</span>
+            </div>
+            <div class="info-group" style="display: flex; justify-content: space-between; padding: 1.25rem 0;">
+                <span class="info-label" style="font-weight: 600; color: #4a5568; font-size: 1.1rem;">Attachments:</span>
+                <span class="info-value" id="reviewAttachments" style="font-weight: 500; color: #2d3748;">None</span>
+            </div>
+        </div>
+        
+        <div class="success-message" id="successMessage" style="display: none; background: linear-gradient(135deg, #48bb7820 0%, #38a16920 100%); padding: 3rem; border-radius: 15px; text-align: center; margin: 2.5rem 0;">
+            <i class="fas fa-check-circle" style="font-size: 4rem; color: #38a169; margin-bottom: 1.5rem;"></i>
+            <h3 style="color: #22543d; margin-bottom: 1rem; font-size: 1.5rem;">Request Submitted Successfully!</h3>
+            <p style="color: #4a5568; margin-bottom: 0.75rem; font-size: 1.1rem;">Your service request has been received.</p>
+            <p style="color: #4a5568; margin-bottom: 0.75rem; font-size: 1.1rem;">Reference ID: <strong id="referenceId" style="color: #2d3748;">SRV-000000</strong></p>
+            <p style="color: #4a5568; font-size: 1.1rem;">You can track your request in your profile.</p>
+        </div>
+    </div>
+    
+    <!-- Form Navigation -->
+    <div class="form-actions" style="margin-top: 3.5rem; padding-top: 2.5rem; border-top: 2px solid #e2e8f0; display: flex; justify-content: space-between; gap: 1rem; padding: 0 1rem;">
+        <button type="button" class="btn btn-secondary" id="prevBtn" style="display: none; padding: 1rem 2rem; font-size: 1.1rem; gap: 0.75rem;">
+            <i class="fas fa-arrow-left"></i> Back
+        </button>
+        <button type="button" class="btn btn-primary" id="nextBtn" style="padding: 1rem 2rem; font-size: 1.1rem; gap: 0.75rem; margin-left: auto;">
+            Continue <i class="fas fa-arrow-right"></i>
+        </button>
+        <button type="button" class="btn btn-primary" id="submitBtn" style="display: none; padding: 1rem 2rem; font-size: 1.1rem; gap: 0.75rem; margin-left: auto;">
+            <i class="fas fa-paper-plane"></i> Submit Request
+        </button>
+    </div>
+    
+    <!-- My Requests Section -->
+    <div class="my-requests" style="margin-top: 5rem; padding: 3rem 1rem; background: #f8fafc; border-radius: 20px;">
+        <h2 style="color: #2d3748; margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem; font-size: 1.5rem;">
+            <i class="fas fa-history"></i> My Recent Requests
+        </h2>
+        <div id="requestsList" class="requests-list">
+            <!-- Will be populated by JavaScript -->
+        </div>
+    </div>
+</div>
+
+<style>
+    .service-form-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 1rem;
+    }
+    
+    .form-steps {
+        display: flex;
+        justify-content: center;
+        gap: 3rem;
+        margin-bottom: 3.5rem;
+        position: relative;
+    }
+    
+    .form-steps::before {
+        content: '';
+        position: absolute;
+        top: 20px;
+        left: 10%;
+        right: 10%;
+        height: 3px;
+        background: #e2e8f0;
+        z-index: 1;
+    }
+    
+    .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .step-number {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        background: white;
+        border: 3px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: #a0aec0;
+        margin-bottom: 0.75rem;
+        transition: all 0.3s;
+    }
+    
+    .step.active .step-number {
+        border-color: #667eea;
+        background: #667eea;
+        color: white;
+    }
+    
+    .step.completed .step-number {
+        border-color: #48bb78;
+        background: #48bb78;
+        color: white;
+    }
+    
+    .step-label {
+        font-weight: 500;
+        color: #a0aec0;
+        font-size: 0.95rem;
+    }
+    
+    .step.active .step-label {
+        color: #667eea;
+        font-weight: 600;
+    }
+    
+    .service-cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2.5rem;
+        margin-bottom: 3rem;
+    }
+    
+    .service-card-selectable {
+        padding: 2.25rem;
+        border-radius: 15px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        background: white;
+        border: 2px solid #e2e8f0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 320px;
+    }
+    
+    .service-card-selectable:hover {
+        border-color: #667eea;
+        box-shadow: 0 15px 35px rgba(102, 126, 234, 0.12);
+        transform: translateY(-7px);
+    }
+    
+    .service-card-selectable.selected {
+        border-color: #667eea;
+        background: linear-gradient(135deg, #667eea05 0%, #764ba205 100%);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.15);
+    }
+    
+    .form-step {
+        background: white;
+        padding: 2.5rem;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        margin-bottom: 2.5rem;
+    }
+    
+    .btn {
+        padding: 1rem 2rem;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        transition: all 0.3s;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-secondary {
+        background: #f7fafc;
+        color: #4a5568;
+        border: 2px solid #e2e8f0;
+    }
+    
+    .btn-secondary:hover {
+        background: #edf2f7;
+        border-color: #cbd5e0;
+    }
+    
+    .media-preview-item {
+        position: relative;
+        height: 140px;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 2px solid #e2e8f0;
+        background: white;
+    }
+    
+    .media-preview-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .media-remove-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: rgba(0,0,0,0.6);
+        color: white;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .request-item {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 1.5rem;
+        border-left: 5px solid #4299e1;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        transition: all 0.3s;
+    }
+    
+    .request-item:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+</style>
+
+<script>
+    let currentStep = 1;
+    let selectedService = '';
+    let selectedServiceTitle = '';
+    let uploadedFiles = [];
+    
+    // Initialize date input
+    document.addEventListener('DOMContentLoaded', function() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('preferredDate').min = today;
+        
+        // Load user requests
+        loadUserRequests();
+        
+        // Add file upload drag and drop
+        const fileUpload = document.querySelector('.file-upload');
+        const fileInput = document.getElementById('attachment');
+        
+        fileUpload.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.style.borderColor = '#667eea';
+            this.style.background = '#f0f4ff';
+        });
+        
+        fileUpload.addEventListener('dragleave', function() {
+            this.style.borderColor = '#cbd5e0';
+            this.style.background = '#f8fafc';
+        });
+        
+        fileUpload.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.style.borderColor = '#cbd5e0';
+            this.style.background = '#f8fafc';
+            
+            if (e.dataTransfer.files.length) {
+                uploadedFiles = Array.from(e.dataTransfer.files);
+                updateFilePreview();
+            }
+        });
+    });
+    
+    // Service Card Selection
+    document.querySelectorAll('.service-card-selectable').forEach(card => {
+        card.addEventListener('click', function() {
+            document.querySelectorAll('.service-card-selectable').forEach(c => {
+                c.classList.remove('selected');
+            });
+            this.classList.add('selected');
+            
+            selectedService = this.dataset.service;
+            selectedServiceTitle = this.querySelector('h3').textContent;
+            
+            // Auto-advance to step 2 after selection
+            setTimeout(nextStep, 300);
+        });
+    });
+    
+    // File Upload Handling
+    const fileInput = document.getElementById('attachment');
+    const filePreview = document.getElementById('filePreview');
+    
+    fileInput.addEventListener('change', function(e) {
+        uploadedFiles = Array.from(this.files);
+        updateFilePreview();
+    });
+    
+    function updateFilePreview() {
+        filePreview.innerHTML = '';
+        
+        uploadedFiles.forEach((file, index) => {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const previewItem = document.createElement('div');
+                previewItem.className = 'media-preview-item';
+                
+                if (file.type.startsWith('image/')) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.alt = file.name;
+                    previewItem.appendChild(img);
+                } else if (file.type === 'application/pdf') {
+                    previewItem.innerHTML = `
+                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; padding: 1rem;">
+                            <i class="fas fa-file-pdf" style="font-size: 2.5rem; color: #f56565; margin-bottom: 0.5rem;"></i>
+                            <span style="font-size: 0.75rem; text-align: center; word-break: break-all;">${file.name}</span>
+                        </div>
+                    `;
+                } else {
+                    previewItem.innerHTML = `
+                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; padding: 1rem;">
+                            <i class="fas fa-file" style="font-size: 2.5rem; color: #718096; margin-bottom: 0.5rem;"></i>
+                            <span style="font-size: 0.75rem; text-align: center; word-break: break-all;">${file.name}</span>
+                        </div>
+                    `;
+                }
+                
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'media-remove-btn';
+                removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+                removeBtn.onclick = function() {
+                    uploadedFiles.splice(index, 1);
+                    updateFilePreview();
+                };
+                
+                previewItem.appendChild(removeBtn);
+                filePreview.appendChild(previewItem);
+            };
+            
+            reader.readAsDataURL(file);
+        });
+    }
+    
+    // Step Navigation
+    document.getElementById('nextBtn').addEventListener('click', nextStep);
+    document.getElementById('prevBtn').addEventListener('click', prevStep);
+    document.getElementById('submitBtn').addEventListener('click', submitServiceRequest);
+    
+    function nextStep() {
+        if (currentStep === 1 && !selectedService) {
+            showError('Please select a service type');
+            return;
+        }
+        
+        if (currentStep === 2) {
+            if (!validateStep2()) return;
+            updateReview();
+        }
+        
+        // Hide current step
+        document.getElementById(`step${currentStep}`).style.display = 'none';
+        
+        // Show next step
+        currentStep++;
+        document.getElementById(`step${currentStep}`).style.display = 'block';
+        
+        // Update UI
+        updateStepUI();
+    }
+    
+    function prevStep() {
+        document.getElementById(`step${currentStep}`).style.display = 'none';
+        currentStep--;
+        document.getElementById(`step${currentStep}`).style.display = 'block';
+        updateStepUI();
+    }
+    
+    function updateStepUI() {
+        // Update step indicators
+        document.querySelectorAll('.step').forEach((step, index) => {
+            step.classList.remove('active', 'completed');
+            if (index + 1 === currentStep) {
+                step.classList.add('active');
+            } else if (index + 1 < currentStep) {
+                step.classList.add('completed');
+            }
+        });
+        
+        // Update buttons
+        document.getElementById('prevBtn').style.display = currentStep === 1 ? 'none' : 'flex';
+        document.getElementById('nextBtn').style.display = currentStep === 3 ? 'none' : 'flex';
+        document.getElementById('submitBtn').style.display = currentStep === 3 ? 'flex' : 'none';
+    }
+    
+    function validateStep2() {
+        const purpose = document.getElementById('purpose').value.trim();
+        const urgency = document.getElementById('urgency').value;
+        
+        let isValid = true;
+        
+        // Clear previous errors
+        document.querySelectorAll('.error-message').forEach(el => el.style.display = 'none');
+        document.querySelectorAll('.form-group').forEach(el => el.classList.remove('error'));
+        
+        // Validate purpose
+        if (!purpose) {
+            document.getElementById('purposeError').style.display = 'block';
+            document.getElementById('purpose').parentElement.classList.add('error');
+            isValid = false;
+        }
+        
+        // Validate urgency
+        if (!urgency) {
+            document.getElementById('urgencyError').style.display = 'block';
+            document.getElementById('urgency').parentElement.classList.add('error');
+            isValid = false;
+        }
+        
+        return isValid;
+    }
+    
+    function updateReview() {
+        document.getElementById('reviewService').textContent = selectedServiceTitle;
+        document.getElementById('reviewPurpose').textContent = document.getElementById('purpose').value || 'Not provided';
+        
+        const urgency = document.getElementById('urgency').value;
+        const urgencyText = document.getElementById('urgency').selectedOptions[0]?.text || 'Not specified';
+        document.getElementById('reviewUrgency').textContent = urgencyText;
+        
+        const date = document.getElementById('preferredDate').value;
+        document.getElementById('reviewDate').textContent = date ? new Date(date).toLocaleDateString('en-US', { 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+        }) : 'Not specified';
+        
+        const attachments = uploadedFiles.length;
+        document.getElementById('reviewAttachments').textContent = attachments > 0 ? `${attachments} file(s)` : 'None';
+    }
+    
+    async function submitServiceRequest() {
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+        submitBtn.disabled = true;
+
+        const formData = new FormData();
+        formData.append('service_type', selectedService);
+        formData.append('details', document.getElementById('purpose').value);
+        formData.append('urgency', document.getElementById('urgency').value);
+        
+        if (document.getElementById('preferredDate').value) {
+            formData.append('preferred_date', document.getElementById('preferredDate').value);
+        }
+        
+        // Add files (single attachment)
+        if (uploadedFiles.length > 0) {
+            formData.append('attachment', uploadedFiles[0]);
+        }
+
+        try {
+            const response = await fetch('/submit_request', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const data = await response.json();
+            console.log('Response:', data);
+            
+            if (data.success) {
+                // Show success message
+                const referenceId = 'SRV-' + data.request_id.toString().padStart(6, '0');
+                document.getElementById('referenceId').textContent = referenceId;
+                document.getElementById('successMessage').style.display = 'block';
+                submitBtn.style.display = 'none';
+                document.getElementById('prevBtn').style.display = 'none';
+                
+                // Reload user requests
+                loadUserRequests();
+                
+                // Reset form after 5 seconds
+                setTimeout(() => {
+                    location.reload();
+                }, 5000);
+            } else {
+                showError(data.message || 'Error submitting request');
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Request';
+                submitBtn.disabled = false;
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showError('Error submitting request. Please try again.');
+            submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Request';
+            submitBtn.disabled = false;
+        }
+    }
+    
+    async function loadUserRequests() {
+        try {
+            const response = await fetch('/user_requests');
+            const requests = await response.json();
+            updateRequestsList(requests);
+        } catch (error) {
+            console.error('Error loading requests:', error);
+        }
+    }
+    
+    function updateRequestsList(requests) {
+        const container = document.getElementById('requestsList');
+        
+        if (requests.length === 0) {
+            container.innerHTML = `
+                <div style="text-align: center; padding: 4rem; color: #718096; background: white; border-radius: 15px;">
+                    <i class="fas fa-inbox" style="font-size: 4rem; margin-bottom: 1.5rem; opacity: 0.3;"></i>
+                    <h3 style="margin-bottom: 1rem; font-size: 1.3rem; color: #4a5568;">No requests yet</h3>
+                    <p style="font-size: 1.1rem; max-width: 500px; margin: 0 auto;">Submit your first service request above to get started</p>
+                </div>
+            `;
+            return;
+        }
+        
+        container.innerHTML = '';
+        requests.slice(0, 5).forEach(request => {
+            const requestDate = new Date(request.date).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+            
+            const requestElement = document.createElement('div');
+            requestElement.className = 'request-item';
+            
+            let statusColor, statusBg, borderColor;
+            
+            switch (request.status) {
+                case 'approved':
+                    statusColor = '#22543d';
+                    statusBg = '#c6f6d5';
+                    borderColor = '#48bb78';
+                    break;
+                case 'rejected':
+                    statusColor = '#c53030';
+                    statusBg = '#fed7d7';
+                    borderColor = '#f56565';
+                    break;
+                case 'pending':
+                default:
+                    statusColor = '#975a16';
+                    statusBg = '#feebc8';
+                    borderColor = '#ed8936';
+            }
+            
+            requestElement.style.borderLeftColor = borderColor;
+            requestElement.style.background = statusBg + '20';
+            
+            requestElement.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1.25rem;">
+                    <div>
+                        <h4 style="color: #2d3748; margin-bottom: 0.5rem; font-size: 1.2rem;">${request.service_type}</h4>
+                        <p style="color: #718096; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="far fa-calendar"></i> Submitted: ${requestDate}
+                        </p>
+                    </div>
+                    <span style="
+                        padding: 0.5rem 1.25rem;
+                        border-radius: 25px;
+                        font-size: 0.9rem;
+                        font-weight: 600;
+                        text-transform: capitalize;
+                        background: ${statusBg};
+                        color: ${statusColor};
+                        border: 2px solid ${statusBg};
+                    ">
+                        ${request.status}
+                    </span>
+                </div>
+                <p style="color: #4a5568; line-height: 1.7; margin-bottom: 1.25rem; font-size: 1.05rem; padding: 0 0.5rem;">${request.details}</p>
+                ${request.comments ? `
+                <div style="background: white; padding: 1rem; border-radius: 10px; border-left: 3px solid #667eea; margin-top: 1rem;">
+                    <p style="color: #4a5568; font-size: 0.95rem; margin: 0;"><strong>Comment:</strong> ${request.comments}</p>
+                </div>
+                ` : ''}
+            `;
+            
+            container.appendChild(requestElement);
+        });
+    }
+    
+    function showError(message) {
+        // Create a more visually appealing error notification
+        const errorDiv = document.createElement('div');
+        errorDiv.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #fed7d7;
+            color: #c53030;
+            padding: 1.25rem 2rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-weight: 500;
+            border-left: 5px solid #f56565;
+            max-width: 400px;
+        `;
+        
+        errorDiv.innerHTML = `
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>${message}</span>
+        `;
+        
+        document.body.appendChild(errorDiv);
+        
+        setTimeout(() => {
+            errorDiv.style.opacity = '0';
+            errorDiv.style.transform = 'translateY(-20px)';
+            setTimeout(() => errorDiv.remove(), 300);
+        }, 3000);
+    }
+</script>
+{% endblock %}

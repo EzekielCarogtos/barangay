@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block title %}Incident Reports{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-header">
+        <h1><i class="fas fa-flag"></i> Incident Reports Management</h1>
+        <p>Review and manage incident reports from residents</p>
+    </div>
+    
+    <!-- Reports Summary -->
+    <div class="reports-summary-cards">
+        <div class="summary-card">
+            <div class="summary-icon total">
+                <i class="fas fa-flag"></i>
+            </div>
+            <div class="summary-content">
+                <div class="summary-number">{{ reports|length }}</div>
+                <div class="summary-label">Total Reports</div>
+            </div>
+        </div>
+        
+        <div class="summary-card">
+            <div class="summary-icon pending">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="summary-content">
+                <div class="summary-number">{{ reports|selectattr('status', 'equalto', 'pending')|list|length }}</div>
+                <div class="summary-label">Pending Review</div>
+            </div>
+        </div>
+        
+        <div class="summary-card">
+            <div class="summary-icon investigating">
+                <i class="fas fa-search"></i>
+            </div>
+            <div class="summary-content">
+                <div class="summary-number">{{ reports|selectattr('status', 'equalto', 'investigating')|list|length }}</div>
+                <div class="summary-label">Under Investigation</div>
+            </div>
+        </div>
+        
+        <div class="summary-card">
+            <div class="summary-icon resolved">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="summary-content">
+                <div class="summary-number">{{ reports|selectattr('status', 'equalto', 'resolved')|list|length }}</div>
+                <div class="summary-label">Resolved</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Reports Table -->
+    <div class="admin-data-table-container">
+        <div class="admin-table-header">
+            <h3><i class="fas fa-flag"></i> Incident Reports</h3>
+        </div>
+        <table class="admin-data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Reporter</th>
+                    <th>Incident Type</th>
+                    <th>Location</th>
+                    <th>Date Reported</th>
+                    <th>Urgency</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="reportsTable">
+                {% for report in reports %}
+                <tr>
+                    <td>#{{ report.id }}</td>
+                    <td>{{ report.username }}</td>
+                    <td>{{ report.type|replace('_', ' ')|title if report.type else 'N/A' }}</td>
+                    <td>
+                        <div style="max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                            {{ report.location[:30] if report.location else 'No location' }}{% if report.location and report.location|length > 30 %}...{% endif %}
+                        </div>
+                    </td>
+                    <td>{{ report.date[:10] if report.date else 'N/A' }}</td>
+                    <td>
+                        <span class="admin-urgency-badge admin-urgency-{{ report.urgency }}">
+                            {{ report.urgency|title if report.urgency else 'Medium' }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="admin-status-badge admin-status-{{ report.status }}">
+                            {{ report.status|title if report.status else 'Pending' }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="admin-action-buttons">
+                            <button class="admin-btn-sm admin-btn-view" onclick="viewReport('{{ report.id }}')">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                            <button class="admin-btn-sm admin-btn-edit" onclick="updateReport('{{ report.id }}')">
+                                <i class="fas fa-edit"></i> Update
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- No Reports Message -->
+    {% if not reports %}
+    <div class="admin-empty-state">
+        <i class="fas fa-flag"></i>
+        <h3>No Incident Reports</h3>
+        <p>No incident reports have been submitted yet.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- View Report Modal -->
+<div id="viewReportModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeViewReportModal()">&times;</span>
+        <h2>Incident Report Details</h2>
+        <div id="reportDetails" class="report-details-content">
+            <!-- Report details will be loaded here -->
+        </div>
+    </div>
+</div>
+
+<script>
+    async function viewReport(reportId) {
+        try {
+            const response = await fetch(`/admin/get_report/${reportId}`);
+            if (!response.ok) {
+                throw new Error('Report not found');
+            }
+            const report = await response.json();
+            
+            let detailsHtml = `
+                <div style="margin: 1rem 0;">
+                    <h3>Report Information</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                        <div>
+                            <strong>Report ID:</strong>
+                            <div>#${report.id}</div>
+                        </div>
+                        <div>
+                            <strong>Reporter:</strong>
+                            <div>${report.username}</div>
+                        </div>
+                        <div>
+                            <strong>Incident Type:</strong>
+                            <div>${report.type ? report.type.replace('_', ' ').toUpperCase() : 'N/A'}</div>
+                        </div>
+                        <div>
+                            <strong>Urgency:</strong>
+                            <div>
+                                <span class="admin-urgency-badge admin-urgency-${report.urgency || 'medium'}">
+                                    ${report.urgency ? report.urgency.toUpperCase() : 'MEDIUM'}
+                                </span>
+                            </div>
+                        </div>
+                        <div>
+                            <strong>Status:</strong>
+                            <div>
+                                <span class="admin-status-badge admin-status-${report.status}">
+                                    ${report.status ? report.status.toUpperCase() : 'PENDING'}
+                                </span>
+                            </div>
+                        </div>
+                        <div>
+                            <strong>Date Reported:</strong>
+                            <div>${report.date ? new Date(report.date).toLocaleString() : 'N/A'}</div>
+                        </div>
+                        ${report.contact ? `
+                        <div>
+                            <strong>Contact Number:</strong>
+                            <div>${report.contact}</div>
+                        </div>
+                        ` : ''}
+                        ${report.incident_datetime ? `
+                        <div>
+                            <strong>Incident Date/Time:</strong>
+                            <div>${new Date(report.incident_datetime).toLocaleString()}</div>
+                        </div>
+                        ` : ''}
+                    </div>
+                </div>
+                
+                <div style="margin: 1rem 0;">
+                    <h3>Location Details</h3>
+                    <div style="background: #f7fafc; padding: 1rem; border-radius: 8px; border-left: 4px solid #48bb78;">
+                        <p><strong>Address:</strong> ${report.location || 'No location provided'}</p>
+                    </div>
+                </div>
+                
+                <div style="margin: 1rem 0;">
+                    <h3>Incident Description</h3>
+                    <div style="background: #f7fafc; padding: 1rem; border-radius: 8px; border-left: 4px solid #4a6cf7;">
+                        <p>${report.description || 'No description provided'}</p>
+                    </div>
+                </div>
+            `;
+            
+            if (report.investigation_notes) {
+                detailsHtml += `
+                    <div style="margin: 1rem 0;">
+                        <h3>Investigation Notes</h3>
+                        <div style="background: #fefcbf; padding: 1rem; border-radius: 8px; border-left: 4px solid #ed8936;">
+                            <p>${report.investigation_notes}</p>
+                            ${report.investigator ? `<p><strong>Investigator:</strong> ${report.investigator}</p>` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            if (report.resolution_details) {
+                detailsHtml += `
+                    <div style="margin: 1rem 0;">
+                        <h3>Resolution Details</h3>
+                        <div style="background: #c6f6d5; padding: 1rem; border-radius: 8px; border-left: 4px solid #38a169;">
+                            <p>${report.resolution_details}</p>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('reportDetails').innerHTML = detailsHtml;
+            document.getElementById('viewReportModal').style.display = 'flex';
+        } catch (error) {
+            console.error('Error loading report:', error);
+            alert('Error loading report details');
+        }
+    }
+    
+    function closeViewReportModal() {
+        document.getElementById('viewReportModal').style.display = 'none';
+    }
+    
+    function updateReport(reportId) {
+        const status = prompt('Enter new status (pending, investigating, resolved, dismissed):');
+        const investigator = prompt('Enter investigator name (optional):');
+        const notes = prompt('Enter investigation notes (optional):');
+        
+        if (status) {
+            fetch(`/admin/update_report/${reportId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    status: status,
+                    investigator: investigator || '',
+                    investigation_notes: notes || ''
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Report updated successfully!');
+                    location.reload();
+                } else {
+                    alert('Error updating report');
+                }
+            })
+            .catch(error => {
+                console.error('Error updating report:', error);
+                alert('Error updating report');
+            });
+        }
+    }
+    
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('viewReportModal');
+        if (event.target === modal) {
+            closeViewReportModal();
+        }
+    };
+</script>
+{% endblock %}

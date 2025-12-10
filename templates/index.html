@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Barangay System{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Welcome to Barangay Management System</h1>
+    <p>Your digital gateway to community services and information</p>
+    
+    {% if not current_user.is_authenticated %}
+    <div class="hero-buttons">
+        <a href="{{ url_for('login') }}" class="btn btn-primary">
+            <i class="fas fa-sign-in-alt"></i> Login
+        </a>
+        <a href="{{ url_for('signup') }}" class="btn btn-secondary">
+            <i class="fas fa-user-plus"></i> Register
+        </a>
+    </div>
+    {% else %}
+    <div class="hero-buttons">
+        {% if current_user.role == 'admin' %}
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary">
+            <i class="fas fa-tachometer-alt"></i> Admin Dashboard
+        </a>
+        {% else %}
+        <a href="{{ url_for('services') }}" class="btn btn-primary">
+            <i class="fas fa-concierge-bell"></i> Request Services
+        </a>
+        {% endif %}
+        <a href="{{ url_for('announcements') }}" class="btn btn-secondary">
+            <i class="fas fa-newspaper"></i> View Announcements
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+{% if announcements and current_user.is_authenticated %}
+<div class="card">
+    <h2 style="color: #2d3748; margin-bottom: 1.5rem; font-size: 1.5rem;">
+        <i class="fas fa-bullhorn"></i> Latest Announcements
+    </h2>
+    <div class="announcements-grid">
+        {% for announcement in announcements %}
+        <div class="announcement-card {{ announcement.priority }}-priority">
+            <div class="announcement-header">
+                <h3>{{ announcement.title }}</h3>
+                <span class="announcement-type">{{ announcement.type|title }}</span>
+            </div>
+            <div class="announcement-content">
+                <p>{{ announcement.content|truncate(150) }}</p>
+            </div>
+            <div class="announcement-footer">
+                <div class="announcement-meta">
+                    <span><i class="far fa-user"></i> {{ announcement.author }}</span>
+                    <span><i class="far fa-calendar"></i> {{ announcement.date[:10] }}</span>
+                </div>
+                <a href="{{ url_for('announcements') }}" class="read-more">Read More</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if current_user.is_authenticated %}
+<div class="card">
+    <h2 style="color: #2d3748; margin-bottom: 2rem; font-size: 1.5rem; text-align: center;">
+        Our Services
+    </h2>
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-file-contract"></i>
+            </div>
+            <h3>Online Services</h3>
+            <p>Request barangay clearance, certificates, and schedule appointments online.</p>
+        </div>
+        
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-flag"></i>
+            </div>
+            <h3>Incident Reports</h3>
+            <p>Report community issues and incidents with photo/video attachments.</p>
+        </div>
+        
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-newspaper"></i>
+            </div>
+            <h3>Announcements</h3>
+            <p>Stay updated with latest barangay news, events, and emergency alerts.</p>
+        </div>
+        
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <h3>Community Directory</h3>
+            <p>Access contact information of barangay officials and departments.</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

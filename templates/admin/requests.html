@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Requests{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-header">
+        <h1><i class="fas fa-tasks"></i> Manage Service Requests</h1>
+        <p>Review and process service requests from residents</p>
+    </div>
+    
+    <!-- Requests Table -->
+    <div class="admin-data-table-container">
+        <div class="admin-table-header">
+            <h3><i class="fas fa-tasks"></i> Service Requests</h3>
+        </div>
+        <table class="admin-data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Service Type</th>
+                    <th>Details</th>
+                    <th>Date Submitted</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="requestsTable">
+                {% for request in requests %}
+                <tr>
+                    <td>{{ request.id }}</td>
+                    <td>
+                        <div class="user-avatar">
+                            <div class="user-avatar-initial">
+                                {{ request.username[0]|upper if request.username else '?' }}
+                            </div>
+                            <div>
+                                <div class="user-name">{{ request.username }}</div>
+                                <div class="user-username">ID: {{ request.user_id }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ request.service_type.replace('_', ' ').title() if request.service_type else 'N/A' }}</td>
+                    <td>
+                        <div style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                            {{ request.details[:50] if request.details else 'No details' }}{% if request.details and request.details|length > 50 %}...{% endif %}
+                        </div>
+                    </td>
+                    <td>{{ request.date[:10] if request.date else 'N/A' }}</td>
+                    <td>
+                        <span class="admin-status-badge admin-status-{{ request.status }}">
+                            {{ request.status|title if request.status else 'Pending' }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="admin-action-buttons">
+                            <button class="admin-btn-sm admin-btn-view" onclick="viewRequest('{{ request.id }}')">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                            {% if request.status == 'pending' %}
+                            <button class="admin-btn-sm admin-btn-approve" onclick="updateRequestStatus('{{ request.id }}', 'approved')">
+                                <i class="fas fa-check"></i> Approve
+                            </button>
+                            <button class="admin-btn-sm admin-btn-reject" onclick="updateRequestStatus('{{ request.id }}', 'rejected')">
+                                <i class="fas fa-times"></i> Reject
+                            </button>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- No Requests Message -->
+    {% if not requests %}
+    <div class="admin-empty-state">
+        <i class="fas fa-tasks"></i>
+        <h3>No Service Requests</h3>
+        <p>No service requests have been submitted yet.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- View Request Modal -->
+<div id="viewModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeViewModal()">&times;</span>
+        <h2>Request Details</h2>
+        <div id="requestDetails" class="request-details-content">
+            <!-- Details will be loaded here -->
+        </div>
+    </div>
+</div>
+
+<script>
+    async function viewRequest(requestId) {
+        try {
+            const response = await fetch(`/admin/get_request/${requestId}`);
+            if (!response.ok) {
+                throw new Error('Request not found');
+            }
+            const request = await response.json();
+            
+            let detailsHtml = `
+                <div style="margin: 1rem 0;">
+                    <h3>Request Information</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                        <div>
+                            <strong>Request ID:</strong>
+                            <div>${request.id}</div>
+                        </div>
+                        <div>
+                            <strong>User:</strong>
+                            <div>${request.username} (ID: ${request.user_id})</div>
+                        </div>
+                        <div>
+                            <strong>Service Type:</strong>
+                            <div>${request.service_type ? request.service_type.replace('_', ' ').toUpperCase() : 'N/A'}</div>
+                        </div>
+                        <div>
+                            <strong>Status:</strong>
+                            <div>
+                                <span class="admin-status-badge admin-status-${request.status}">
+                                    ${request.status ? request.status.toUpperCase() : 'PENDING'}
+                                </span>
+                            </div>
+                        </div>
+                        <div>
+                            <strong>Date Submitted:</strong>
+                            <div>${request.date ? new Date(request.date).toLocaleString() : 'N/A'}</div>
+                        </div>
+                        <div>
+                            <strong>Urgency:</strong>
+                            <div>
+                                <span class="admin-urgency-badge admin-urgency-${request.urgency || 'medium'}">
+                                    ${request.urgency ? request.urgency.toUpperCase() : 'MEDIUM'}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin: 1rem 0;">
+                    <h3>Request Details</h3>
+                    <div style="background: #f7fafc; padding: 1rem; border-radius: 8px; border-left: 4px solid #4a6cf7;">
+                        <p>${request.details || 'No details provided'}</p>
+                    </div>
+                </div>
+            `;
+            
+            if (request.admin_notes) {
+                detailsHtml += `
+                    <div style="margin: 1rem 0;">
+                        <h3>Administrator Notes</h3>
+                        <div style="background: #fefcbf; padding: 1rem; border-radius: 8px; border-left: 4px solid #ed8936;">
+                            <p>${request.admin_notes}</p>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('requestDetails').innerHTML = detailsHtml;
+            document.getElementById('viewModal').style.display = 'flex';
+        } catch (error) {
+            console.error('Error loading request:', error);
+            alert('Error loading request details');
+        }
+    }
+    
+    function closeViewModal() {
+        document.getElementById('viewModal').style.display = 'none';
+    }
+    
+    async function updateRequestStatus(requestId, status) {
+        const notes = prompt(`Enter notes for ${status} (optional):`);
+        const statusText = status === 'approved' ? 'approve' : 'reject';
+        
+        if (confirm(`Are you sure you want to ${statusText} this request?`)) {
+            try {
+                const response = await fetch(`/admin/update_request/${requestId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        status: status,
+                        notes: notes || ''
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert(`Request ${statusText}ed successfully!`);
+                    location.reload();
+                } else {
+                    alert('Error updating request status');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error updating request status');
+            }
+        }
+    }
+    
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('viewModal');
+        if (event.target === modal) {
+            closeViewModal();
+        }
+    };
+</script>
+{% endblock %}

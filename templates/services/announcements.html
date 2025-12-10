@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+
+{% block title %}Announcements{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="hero">
+        <h1><i class="fas fa-bullhorn"></i> Announcements</h1>
+        <p>Latest updates and important notices from the barangay</p>
+        
+        {% if current_user.role == 'admin' %}
+        <div class="hero-buttons">
+            <button class="btn btn-primary" onclick="showCreateForm()">
+                <i class="fas fa-plus"></i> Create New Announcement
+            </button>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Admin Create Form (only shown for admins) -->
+    {% if current_user.role == 'admin' %}
+    <div id="createForm" class="card" style="display: none; margin-bottom: 2rem;">
+        <h3><i class="fas fa-plus-circle"></i> Create New Announcement</h3>
+        <form id="announcementForm" onsubmit="createAnnouncement(event)">
+            <div class="form-group">
+                <label for="title"><i class="fas fa-heading"></i> Title *</label>
+                <input type="text" id="title" class="form-control" required placeholder="Enter announcement title">
+            </div>
+            
+            <div class="form-group">
+                <label for="content"><i class="fas fa-align-left"></i> Content *</label>
+                <textarea id="content" class="form-control" rows="5" required placeholder="Enter announcement content"></textarea>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="type"><i class="fas fa-tag"></i> Type</label>
+                    <select id="type" class="form-control">
+                        <option value="general">General Announcement</option>
+                        <option value="event">Event</option>
+                        <option value="emergency">Emergency Alert</option>
+                        <option value="maintenance">Maintenance Notice</option>
+                        <option value="welcome">Welcome Message</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="priority"><i class="fas fa-exclamation-triangle"></i> Priority</label>
+                    <select id="priority" class="form-control">
+                        <option value="normal">Normal</option>
+                        <option value="high">High Priority</option>
+                        <option value="urgent">Urgent</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-paper-plane"></i> Publish Announcement
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="hideCreateForm()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+    
+    <!-- Announcements List -->
+    {% if announcements %}
+    <div class="announcements-grid">
+        {% for announcement in announcements %}
+        <div class="announcement-card {{ announcement.priority }}-priority">
+            <div class="announcement-header">
+                <h3>{{ announcement.title }}</h3>
+                <span class="announcement-type">{{ announcement.type|replace('_', ' ')|title }}</span>
+            </div>
+            
+            <div class="announcement-content">
+                <p>{{ announcement.content }}</p>
+            </div>
+            
+            <div class="announcement-footer">
+                <div class="announcement-meta">
+                    <span><i class="fas fa-user"></i> {{ announcement.author }}</span>
+                    <span><i class="fas fa-calendar"></i> {{ announcement.date[:10] }}</span>
+                    <span class="priority-{{ announcement.priority }}">
+                        <i class="fas fa-flag"></i> {{ announcement.priority|title }}
+                    </span>
+                </div>
+                
+                {% if current_user.role == 'admin' %}
+                <div class="admin-action-buttons">
+                    <button class="admin-btn-sm admin-btn-delete" onclick="deleteAnnouncement({{ announcement.id }})">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-bullhorn"></i>
+        <h3>No Announcements</h3>
+        <p>No announcements have been posted yet.</p>
+    </div>
+    {% endif %}
+</div>
+
+{% if current_user.role == 'admin' %}
+<script>
+    function showCreateForm() {
+        document.getElementById('createForm').style.display = 'block';
+    }
+    
+    function hideCreateForm() {
+        document.getElementById('createForm').style.display = 'none';
+        document.getElementById('announcementForm').reset();
+    }
+    
+    async function createAnnouncement(event) {
+        event.preventDefault();
+        
+        const title = document.getElementById('title').value;
+        const content = document.getElementById('content').value;
+        const type = document.getElementById('type').value;
+        const priority = document.getElementById('priority').value;
+        
+        if (!title || !content) {
+            alert('Please fill in all required fields');
+            return;
+        }
+        
+        try {
+            const response = await fetch('/add_announcement', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    title: title,
+                    content: content,
+                    type: type,
+                    priority: priority
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                alert('Announcement created successfully!');
+                hideCreateForm();
+                location.reload();
+            } else {
+                alert('Error creating announcement: ' + data.message);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error creating announcement');
+        }
+    }
+    
+    async function deleteAnnouncement(announcementId) {
+        if (confirm(`Are you sure you want to delete this announcement? This action cannot be undone.`)) {
+            try {
+                const response = await fetch(`/admin/delete_announcement/${announcementId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Announcement deleted successfully!');
+                    location.reload();
+                } else {
+                    alert('Error deleting announcement: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error deleting announcement:', error);
+                alert('Error deleting announcement');
+            }
+        }
+    }
+</script>
+{% endif %}
+
+<style>
+    .announcement-card.high-priority {
+        border-left-color: #f56565;
+        background: linear-gradient(to right, rgba(245, 101, 101, 0.05), white);
+    }
+    
+    .announcement-card.urgent-priority {
+        border-left-color: #e53e3e;
+        background: linear-gradient(to right, rgba(229, 62, 62, 0.1), white);
+        border: 2px solid #fed7d7;
+    }
+    
+    .announcement-card.normal-priority {
+        border-left-color: #4a6cf7;
+    }
+    
+    .priority-high { color: #f56565; font-weight: 600; }
+    .priority-urgent { color: #e53e3e; font-weight: 700; }
+    .priority-normal { color: #48bb78; }
+    
+    .admin-action-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+    
+    .admin-btn-sm {
+        padding: 0.4rem 0.8rem;
+        border: none;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+    
+    .admin-btn-delete {
+        background: rgba(245, 101, 101, 0.1);
+        color: #f56565;
+        border: 1px solid rgba(245, 101, 101, 0.2);
+    }
+    
+    .admin-btn-delete:hover {
+        background: #f56565;
+        color: white;
+        transform: translateY(-1px);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #a0aec0;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+        margin: 2rem 0;
+    }
+    
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1.5rem;
+        opacity: 0.5;
+    }
+    
+    .empty-state h3 {
+        color: #718096;
+        margin-bottom: 0.5rem;
+        font-size: 1.5rem;
+    }
+    
+    .empty-state p {
+        margin-bottom: 1.5rem;
+        max-width: 400px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+</style>
+{% endblock %}

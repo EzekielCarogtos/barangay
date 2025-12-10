@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+
+{% block title %}User Management{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-header">
+        <h1><i class="fas fa-users"></i> User Management</h1>
+        <p>Manage resident accounts and permissions</p>
+    </div>
+    
+    <!-- User Summary Cards -->
+    <div class="reports-summary-cards">
+        <div class="summary-card">
+            <div class="summary-icon total">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="summary-content">
+                <div class="summary-number">{{ users|length }}</div>
+                <div class="summary-label">Total Users</div>
+            </div>
+        </div>
+        
+        <div class="summary-card">
+            <div class="summary-icon pending">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="summary-content">
+                <div class="summary-number">{{ users|selectattr('role', 'equalto', 'admin')|list|length }}</div>
+                <div class="summary-label">Administrators</div>
+            </div>
+        </div>
+        
+        <div class="summary-card">
+            <div class="summary-icon investigating">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="summary-content">
+                <div class="summary-number">{{ users|selectattr('role', 'equalto', 'resident')|list|length }}</div>
+                <div class="summary-label">Residents</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Users Table -->
+    <div class="admin-data-table-container">
+        <div class="admin-table-header">
+            <h3><i class="fas fa-users"></i> User Management</h3>
+        </div>
+        <table class="admin-data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Contact Information</th>
+                    <th>Role</th>
+                    <th>Joined Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="usersTable">
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.id }}</td>
+                    <td>
+                        <div class="user-avatar">
+                            <div class="user-avatar-initial">
+                                {{ user.username[0]|upper if user.username else '?' }}
+                            </div>
+                            <div>
+                                <div class="user-name">{{ user.full_name or user.username }}</div>
+                                <div class="user-username">@{{ user.username }}</div>
+                                <div class="user-email">{{ user.email }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            {% if user.phone %}
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-phone" style="color: #718096;"></i>
+                                <span>{{ user.phone }}</span>
+                            </div>
+                            {% endif %}
+                            {% if user.address %}
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-map-marker-alt" style="color: #718096;"></i>
+                                <span title="{{ user.address }}" style="max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                    {{ user.address[:30] }}{% if user.address|length > 30 %}...{% endif %}
+                                </span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <span class="admin-status-badge" style="background: {% if user.role == 'admin' %}rgba(245, 101, 101, 0.1){% else %}rgba(74, 108, 247, 0.1){% endif %}; color: {% if user.role == 'admin' %}#f56565{% else %}#4a6cf7{% endif %};">
+                            {{ user.role|title }}
+                        </span>
+                    </td>
+                    <td>
+                        {{ user.created_at[:10] if user.created_at else 'N/A' }}
+                    </td>
+                    <td>
+                        <div class="admin-action-buttons">
+                            <button class="admin-btn-sm admin-btn-view" onclick="viewUser('{{ user.id }}')">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                            <button class="admin-btn-sm admin-btn-edit" onclick="editUser('{{ user.id }}')">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            {% if user.role != 'admin' %}
+                            <button class="admin-btn-sm admin-btn-delete" onclick="deleteUser('{{ user.id }}')">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- No Users Message -->
+    {% if not users %}
+    <div class="admin-empty-state">
+        <i class="fas fa-users"></i>
+        <h3>No Users Found</h3>
+        <p>No users have been registered yet.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- View User Modal -->
+<div id="viewUserModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeViewUserModal()">&times;</span>
+        <h2>User Profile</h2>
+        <div id="userDetails" class="user-details-content">
+            <!-- User details will be loaded here -->
+        </div>
+    </div>
+</div>
+
+<script>
+    async function viewUser(userId) {
+        try {
+            const response = await fetch(`/admin/get_user/${userId}`);
+            if (!response.ok) {
+                throw new Error('User not found');
+            }
+            const user = await response.json();
+            
+            let detailsHtml = `
+                <div style="margin: 1rem 0;">
+                    <div style="display: flex; align-items: center; gap: 1.5rem; margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid #e2e8f0;">
+                        <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #4a6cf7, #6a11cb); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold;">
+                            ${user.username[0].toUpperCase()}
+                        </div>
+                        <div>
+                            <h3 style="color: #2d3748; margin-bottom: 0.5rem;">${user.full_name || user.username}</h3>
+                            <p style="color: #718096; margin-bottom: 1rem;">@${user.username}</p>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <span class="admin-status-badge" style="background: ${user.role == 'admin' ? 'rgba(245, 101, 101, 0.1)' : 'rgba(74, 108, 247, 0.1)'}; color: ${user.role == 'admin' ? '#f56565' : '#4a6cf7'};">
+                                    ${user.role}
+                                </span>
+                                <span class="admin-status-badge" style="background: rgba(72, 187, 120, 0.1); color: #48bb78;">
+                                    Active
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 1rem 0;">
+                        <h4>Contact Information</h4>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                            <div>
+                                <strong>Email:</strong>
+                                <div>${user.email || 'Not provided'}</div>
+                            </div>
+                            <div>
+                                <strong>Phone:</strong>
+                                <div>${user.phone || 'Not provided'}</div>
+                            </div>
+                            <div style="grid-column: 1 / -1;">
+                                <strong>Address:</strong>
+                                <div>${user.address || 'Not provided'}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 1rem 0;">
+                        <h4>Account Information</h4>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                            <div>
+                                <strong>User ID:</strong>
+                                <div>${user.id}</div>
+                            </div>
+                            <div>
+                                <strong>Joined Date:</strong>
+                                <div>${user.created_at ? user.created_at.slice(0,10) : 'N/A'}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('userDetails').innerHTML = detailsHtml;
+            document.getElementById('viewUserModal').style.display = 'flex';
+        } catch (error) {
+            console.error('Error loading user:', error);
+            alert('Error loading user details');
+        }
+    }
+    
+    function closeViewUserModal() {
+        document.getElementById('viewUserModal').style.display = 'none';
+    }
+    
+    function editUser(userId) {
+        const newRole = prompt('Enter new role (admin, resident):');
+        if (newRole && ['admin', 'resident'].includes(newRole.toLowerCase())) {
+            fetch(`/admin/update_user/${userId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    role: newRole.toLowerCase()
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('User role updated successfully!');
+                    location.reload();
+                } else {
+                    alert('Error updating user');
+                }
+            })
+            .catch(error => {
+                console.error('Error updating user:', error);
+                alert('Error updating user');
+            });
+        }
+    }
+    
+    function deleteUser(userId) {
+        if (confirm(`Are you sure you want to delete user #${userId}? This action cannot be undone.`)) {
+            fetch(`/admin/delete_user/${userId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('User deleted successfully!');
+                    location.reload();
+                } else {
+                    alert(data.error || 'Error deleting user');
+                }
+            })
+            .catch(error => {
+                console.error('Error deleting user:', error);
+                alert('Error deleting user');
+            });
+        }
+    }
+    
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('viewUserModal');
+        if (event.target === modal) {
+            closeViewUserModal();
+        }
+    };
+</script>
+{% endblock %}

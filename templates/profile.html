@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="profile-card">
+    <div class="profile-header">
+        <div class="profile-avatar">
+            <i class="fas fa-user"></i>
+        </div>
+        <h1>{{ user.full_name or user.username }}</h1>
+        <p class="user-role">{{ user.role|title if user.role else 'Resident' }}</p>
+    </div>
+    
+    <div class="profile-info">
+        <div class="info-group">
+            <span class="info-label">Username:</span>
+            <span class="info-value">{{ user.username }}</span>
+        </div>
+        
+        <div class="info-group">
+            <span class="info-label">Email:</span>
+            <span class="info-value">{{ user.email }}</span>
+        </div>
+        
+        {% if user.full_name %}
+        <div class="info-group">
+            <span class="info-label">Full Name:</span>
+            <span class="info-value">{{ user.full_name }}</span>
+        </div>
+        {% endif %}
+        
+        {% if user.address %}
+        <div class="info-group">
+            <span class="info-label">Address:</span>
+            <span class="info-value">{{ user.address }}</span>
+        </div>
+        {% endif %}
+        
+        {% if user.phone %}
+        <div class="info-group">
+            <span class="info-label">Phone:</span>
+            <span class="info-value">{{ user.phone }}</span>
+        </div>
+        {% endif %}
+        
+        <div class="info-group">
+            <span class="info-label">Member Since:</span>
+            <span class="info-value">{{ user.created_at[:10] if user.created_at else 'N/A' }}</span>
+        </div>
+    </div>
+    
+    <div class="profile-actions">
+        <a href="{{ url_for('services') }}" class="btn btn-primary">
+            <i class="fas fa-tasks"></i> View My Requests
+        </a>
+    </div>
+</div>
+{% endblock %}

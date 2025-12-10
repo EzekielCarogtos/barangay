@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics Dashboard{% endblock %}
+
+{% block extra_css %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    .chart-image {
+        width: 100%;
+        max-height: 250px;
+        object-fit: contain;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="analytics-container">
+    <div class="analytics-header">
+        <h1><i class="fas fa-chart-bar"></i> Analytics Dashboard</h1>
+        <p>Data insights and statistics for barangay management</p>
+    </div>
+    
+    <!-- Summary Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-tasks" style="color: #4a6cf7;"></i>
+            </div>
+            <h3>Total Requests</h3>
+            <p class="stat-number">{{ stats.total_requests }}</p>
+            <div class="stat-trend up">+12% from last month</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-clock" style="color: #ed8936;"></i>
+            </div>
+            <h3>Pending</h3>
+            <p class="stat-number">{{ stats.pending }}</p>
+            <div class="stat-trend">Avg. 2 days to process</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-check-circle" style="color: #48bb78;"></i>
+            </div>
+            <h3>Approved</h3>
+            <p class="stat-number">{{ stats.approved }}</p>
+            <div class="stat-trend up">+8% approval rate</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-times-circle" style="color: #f56565;"></i>
+            </div>
+            <h3>Rejected</h3>
+            <p class="stat-number">{{ stats.rejected }}</p>
+            <div class="stat-trend down">-3% from last month</div>
+        </div>
+    </div>
+    
+    <!-- Charts Section -->
+    <div class="charts-section">
+        <div class="chart-row">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3><i class="fas fa-chart-pie"></i> Service Requests Distribution</h3>
+                </div>
+                <div class="chart-body">
+                    <img src="data:image/png;base64,{{ chart }}" alt="Analytics Chart" class="chart-image">
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3><i class="fas fa-chart-line"></i> Request Trends</h3>
+                </div>
+                <div class="chart-body">
+                    <canvas id="trendsChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Requests Table -->
+    <div class="admin-data-table-container" style="margin-top: 3rem;">
+        <div class="admin-table-header">
+            <h3><i class="fas fa-history"></i> Recent Requests</h3>
+            <a href="{{ url_for('admin_requests') }}">View All</a>
+        </div>
+        <table class="admin-data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Service</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for request in recent_requests %}
+                <tr>
+                    <td>{{ request.id }}</td>
+                    <td>{{ request.username }}</td>
+                    <td>{{ request.service_type|replace('_', ' ')|title if request.service_type else 'N/A' }}</td>
+                    <td>{{ request.date[:10] if request.date else 'N/A' }}</td>
+                    <td>
+                        <span class="admin-status-badge admin-status-{{ request.status }}">
+                            {{ request.status|title if request.status else 'Pending' }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Initialize charts when DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeTrendsChart();
+    });
+    
+    function initializeTrendsChart() {
+        const ctx = document.getElementById('trendsChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                datasets: [{
+                    label: 'Service Requests',
+                    data: [65, 59, 80, 81, 56, 55, 40],
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4
+                }, {
+                    label: 'Incident Reports',
+                    data: [28, 48, 40, 19, 86, 27, 90],
+                    borderColor: '#f56565',
+                    backgroundColor: 'rgba(245, 101, 101, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 20
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

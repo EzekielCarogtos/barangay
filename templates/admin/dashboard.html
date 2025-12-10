@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="admin-dashboard">
+    <div class="dashboard-header">
+        <h1><i class="fas fa-cog"></i> Admin Dashboard</h1>
+        <p>Welcome back, {{ current_user.username }}! Here's what's happening in your barangay.</p>
+    </div>
+    
+    <!-- Quick Stats -->
+    <div class="quick-stats">
+        <div class="quick-stat">
+            <div class="quick-stat-icon users">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="quick-stat-number">{{ stats.total_users }}</div>
+            <div class="quick-stat-label">Total Users</div>
+        </div>
+        
+        <div class="quick-stat">
+            <div class="quick-stat-icon requests">
+                <i class="fas fa-tasks"></i>
+            </div>
+            <div class="quick-stat-number">{{ stats.total_requests }}</div>
+            <div class="quick-stat-label">Total Requests</div>
+        </div>
+        
+        <div class="quick-stat">
+            <div class="quick-stat-icon pending">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="quick-stat-number">{{ stats.pending_requests }}</div>
+            <div class="quick-stat-label">Pending Requests</div>
+        </div>
+        
+        <div class="quick-stat">
+            <div class="quick-stat-icon reports">
+                <i class="fas fa-flag"></i>
+            </div>
+            <div class="quick-stat-number">{{ stats.total_reports }}</div>
+            <div class="quick-stat-label">Incident Reports</div>
+        </div>
+    </div>
+    
+    <!-- Quick Stats Row 2 -->
+    <div class="quick-stats">
+        <div class="quick-stat">
+            <div class="quick-stat-icon" style="background: rgba(245, 101, 101, 0.1);">
+                <i class="fas fa-exclamation-triangle" style="color: #f56565;"></i>
+            </div>
+            <div class="quick-stat-number">{{ stats.pending_reports }}</div>
+            <div class="quick-stat-label">Pending Reports</div>
+        </div>
+        
+        <div class="quick-stat">
+            <div class="quick-stat-icon" style="background: rgba(72, 187, 120, 0.1);">
+                <i class="fas fa-user-check" style="color: #48bb78;"></i>
+            </div>
+            <div class="quick-stat-number">{{ stats.total_residents }}</div>
+            <div class="quick-stat-label">Residents</div>
+        </div>
+        
+        <div class="quick-stat">
+            <div class="quick-stat-icon" style="background: rgba(66, 153, 225, 0.1);">
+                <i class="fas fa-bullhorn" style="color: #4299e1;"></i>
+            </div>
+            <div class="quick-stat-number">{{ stats.total_announcements }}</div>
+            <div class="quick-stat-label">Announcements</div>
+        </div>
+        
+        <div class="quick-stat">
+            <div class="quick-stat-icon" style="background: rgba(159, 122, 234, 0.1);">
+                <i class="fas fa-chart-line" style="color: #9f7aea;"></i>
+            </div>
+            <div class="quick-stat-number">{{ stats.total_requests + stats.total_reports }}</div>
+            <div class="quick-stat-label">Total Activities</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

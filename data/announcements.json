@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "title": "Welcome to Barangay Management System",
+    "content": "Welcome to our digital barangay system. You can now request services, report incidents, and stay updated with barangay announcements online.",
+    "type": "welcome",
+    "author": "",
+    "date": "2024-01-01T10:00:00",
+    "priority": "high"
+  },
+  {
+    "id": 2,
+    "title": "Community Clean-up Drive",
+    "content": "Join us this Saturday for our monthly community clean-up drive. Meet at the barangay hall at 7:00 AM. Gloves and garbage bags will be provided.",
+    "type": "event",
+    "author": "",
+    "date": "2024-01-05T09:00:00",
+    "priority": "medium"
+  },
+  {
+    "id": 3,
+    "title": "Free Vaccination Schedule",
+    "content": "Free vaccination for senior citizens will be available every Tuesday and Thursday from 8:00 AM to 3:00 PM at the barangay health center.",
+    "type": "health",
+    "author": "",
+    "date": "2024-01-03T14:30:00",
+    "priority": "high"
+  },
+  {
+    "id": 4,
+    "title": "libreng bunot",
+    "content": "libreng bunot para sa lahat ng mamayanang talavera Huwebes simula ng 8:00am hanggang 3:00pm",
+    "type": "event",
+    "author": "",
+    "date": "2025-12-10T14:56:26.957515",
+    "priority": "normal"
+  },
+  {
+    "id": 5,
+    "title": "financial assistance",
+    "content": "financial assistance for qualified students @N.E.U.S.T GYM 8:00 am till 10:00am",
+    "type": "event",
+    "author": "",
+    "date": "2025-12-10T20:42:18.264764",
+    "priority": "medium"
+  }
+]

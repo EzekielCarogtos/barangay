@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Barangay System{% endblock %}</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <!-- Admin CSS - Load for admin pages -->
+    {% if request.path.startswith('/admin') %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    {% endif %}
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body {% if request.path.startswith('/admin') %}class="admin-page"{% endif %}>
+    {% if current_user.is_authenticated %}
+    
+    <!-- USER NAVIGATION (Shows only on non-admin pages) -->
+    {% if not request.path.startswith('/admin') %}
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="{{ url_for('index') }}" class="navbar-brand">
+                <i class="fas fa-landmark"></i>
+                Barangay System
+            </a>
+            
+            <div class="navbar-nav">
+                <span class="nav-welcome">
+                    <i class="fas fa-user"></i> Welcome, {{ current_user.username }}
+                </span>
+                
+                <a href="{{ url_for('index') }}" class="nav-link {% if request.path == '/' %}active{% endif %}">
+                    <i class="fas fa-home"></i> Home
+                </a>
+                <a href="{{ url_for('announcements') }}" class="nav-link {% if request.path == '/announcements' %}active{% endif %}">
+                    <i class="fas fa-bullhorn"></i> Announcements
+                </a>
+                <a href="{{ url_for('services') }}" class="nav-link {% if request.path == '/services' %}active{% endif %}">
+                    <i class="fas fa-concierge-bell"></i> Services
+                </a>
+                <a href="{{ url_for('reports_page') }}" class="nav-link {% if request.path == '/reports' %}active{% endif %}">
+                    <i class="fas fa-flag"></i> Reports
+                </a>
+                <a href="{{ url_for('directory') }}" class="nav-link {% if request.path == '/directory' %}active{% endif %}">
+                    <i class="fas fa-address-book"></i> Directory
+                </a>
+                <a href="{{ url_for('programs') }}" class="nav-link {% if request.path == '/programs' %}active{% endif %}">
+                    <i class="fas fa-hand-holding-heart"></i> Programs
+                </a>
+                
+                {% if current_user.role == 'admin' %}
+                <a href="{{ url_for('admin_dashboard') }}" class="nav-link admin-panel-btn">
+                    <i class="fas fa-cog"></i> Admin Panel
+                </a>
+                {% endif %}
+                
+                <a href="{{ url_for('profile') }}" class="nav-link {% if request.path == '/profile' %}active{% endif %}">
+                    <i class="fas fa-user-circle"></i> Profile
+                </a>
+                
+                <a href="{{ url_for('logout') }}" class="nav-link logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+    
+    <!-- ADMIN NAVIGATION (Shows only on admin pages) -->
+    {% if request.path.startswith('/admin') %}
+    <!-- ADMIN NAVIGATION (Shows only on admin pages) -->
+{% if request.path.startswith('/admin') %}
+<nav class="navbar admin-navbar">
+    <div class="navbar-container">
+        <a href="{{ url_for('admin_dashboard') }}" class="navbar-brand admin-brand">
+            <i class="fas fa-cog"></i>
+            Admin Dashboard
+        </a>
+        
+        <div class="navbar-nav">
+            <span class="nav-welcome admin-welcome">
+                <i class="fas fa-user-shield"></i> Admin: {{ current_user.username }}
+            </span>
+            
+            <!-- Admin Navigation Links -->
+            <a href="{{ url_for('admin_dashboard') }}" class="nav-link {% if request.path == '/admin/dashboard' or request.path == '/admin/' %}active{% endif %}">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            
+            <a href="{{ url_for('admin_requests') }}" class="nav-link {% if 'admin/requests' in request.path %}active{% endif %}">
+                <i class="fas fa-tasks"></i> Requests
+            </a>
+            
+            <a href="{{ url_for('admin_reports') }}" class="nav-link {% if 'admin/reports' in request.path %}active{% endif %}">
+                <i class="fas fa-flag"></i> Reports
+            </a>
+            
+            <a href="{{ url_for('admin_users') }}" class="nav-link {% if 'admin/users' in request.path %}active{% endif %}">
+                <i class="fas fa-users"></i> Users
+            </a>
+            
+            <a href="{{ url_for('admin_announcements') }}" class="nav-link {% if 'admin/announcements' in request.path %}active{% endif %}">
+                <i class="fas fa-bullhorn"></i> Announcements
+            </a>
+            
+            <a href="{{ url_for('admin_analytics') }}" class="nav-link {% if 'admin/analytics' in request.path %}active{% endif %}">
+                <i class="fas fa-chart-bar"></i> Analytics
+            </a>
+            
+            <!-- Only Logout -->
+            <a href="{{ url_for('logout') }}" class="nav-link logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+</nav>
+{% endif %}
+    {% endif %}
+    
+    {% endif %}
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    {% if not request.path.startswith('/admin') %}
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2024 Barangay Management System. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Contact Us</a>
+            </div>
+        </div>
+    </footer>
+    {% endif %}
+
+    <!-- JavaScript -->
+    {% block extra_js %}{% endblock %}
+    <script>
+// Mobile menu functionality
+document.addEventListener('DOMContentLoaded', function() {
+    // User navigation mobile menu
+    const userMenuToggle = document.querySelector('.menu-toggle');
+    const userNavbarNav = document.querySelector('.navbar-nav');
+    
+    if (userMenuToggle && userNavbarNav) {
+        userMenuToggle.addEventListener('click', function() {
+            userNavbarNav.classList.toggle('active');
+            userMenuToggle.innerHTML = userNavbarNav.classList.contains('active') 
+                ? '<i class="fas fa-times"></i>' 
+                : '<i class="fas fa-bars"></i>';
+        });
+        
+        // Close menu when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!userNavbarNav.contains(event.target) && !userMenuToggle.contains(event.target)) {
+                userNavbarNav.classList.remove('active');
+                userMenuToggle.innerHTML = '<i class="fas fa-bars"></i>';
+            }
+        });
+    }
+    
+    // Admin navigation mobile menu
+    const adminMenuToggle = document.querySelector('.admin-menu-toggle');
+    const adminNavbarUser = document.querySelector('.admin-navbar-user');
+    
+    if (adminMenuToggle && adminNavbarUser) {
+        adminMenuToggle.addEventListener('click', function() {
+            adminNavbarUser.classList.toggle('active');
+            adminMenuToggle.innerHTML = adminNavbarUser.classList.contains('active') 
+                ? '<i class="fas fa-times"></i>' 
+                : '<i class="fas fa-bars"></i>';
+        });
+        
+        // Close menu when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!adminNavbarUser.contains(event.target) && !adminMenuToggle.contains(event.target)) {
+                adminNavbarUser.classList.remove('active');
+                adminMenuToggle.innerHTML = '<i class="fas fa-bars"></i>';
+            }
+        });
+    }
+});
+</script>
+</body>
+</html>

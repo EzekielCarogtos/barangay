@@ -1,0 +1,570 @@
+{% extends "base.html" %}
+
+{% block title %}Community Programs{% endblock %}
+
+{% block content %}
+<div class="services-container">
+    <div class="services-header">
+        <h1><i class="fas fa-hands-helping"></i> Community Programs</h1>
+        <p>Participate in barangay programs and services for residents</p>
+    </div>
+    
+    <div class="programs-categories">
+        <div class="category-nav">
+            <button class="category-btn active" data-category="all">All Programs</button>
+            <button class="category-btn" data-category="health">Health</button>
+            <button class="category-btn" data-category="youth">Youth</button>
+            <button class="category-btn" data-category="senior">Senior Citizens</button>
+            <button class="category-btn" data-category="education">Education</button>
+            <button class="category-btn" data-category="livelihood">Livelihood</button>
+        </div>
+        
+        <div class="programs-grid" id="programsGrid">
+            <!-- Health Programs -->
+            <div class="program-card health" data-category="health">
+                <div class="program-header">
+                    <div class="program-icon">
+                        <i class="fas fa-heartbeat"></i>
+                    </div>
+                    <div class="program-badge active">Ongoing</div>
+                </div>
+                <h3>Free Vaccination Drive</h3>
+                <p>Free COVID-19, flu, and pneumonia vaccines for all residents. Walk-in vaccination every Tuesday and Thursday.</p>
+                <div class="program-details">
+                    <div class="detail-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>Every Tue & Thu</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-clock"></i>
+                        <span>8:00 AM - 3:00 PM</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Barangay Health Center</span>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-block" onclick="registerProgram('Vaccination Drive')">
+                    <i class="fas fa-clipboard-check"></i> Register Now
+                </button>
+            </div>
+            
+            <div class="program-card health" data-category="health">
+                <div class="program-header">
+                    <div class="program-icon">
+                        <i class="fas fa-stethoscope"></i>
+                    </div>
+                    <div class="program-badge active">Ongoing</div>
+                </div>
+                <h3>Medical Check-up</h3>
+                <p>Free medical check-ups including blood pressure monitoring, blood sugar tests, and basic consultations.</p>
+                <div class="program-details">
+                    <div class="detail-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>Every Monday</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-clock"></i>
+                        <span>9:00 AM - 12:00 PM</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Health Center</span>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-block" onclick="registerProgram('Medical Check-up')">
+                    <i class="fas fa-clipboard-check"></i> Register Now
+                </button>
+            </div>
+            
+            <div class="program-card health" data-category="health">
+                <div class="program-header">
+                    <div class="program-icon">
+                        <i class="fas fa-apple-alt"></i>
+                    </div>
+                    <div class="program-badge upcoming">Upcoming</div>
+                </div>
+                <h3>Nutrition & Feeding Program</h3>
+                <p>Supplementary feeding program for malnourished children aged 1-5 years old.</p>
+                <div class="program-details">
+                    <div class="detail-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>Starts Jan 15</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-clock"></i>
+                        <span>10:00 AM - 12:00 PM</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Barangay Hall</span>
+                    </div>
+                </div>
+                <button class="btn btn-secondary btn-block" onclick="registerProgram('Feeding Program')">
+                    <i class="fas fa-bell"></i> Get Notified
+                </button>
+            </div>
+            
+            <!-- Youth Programs -->
+            <div class="program-card youth" data-category="youth">
+                <div class="program-header">
+                    <div class="program-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="program-badge active">Ongoing</div>
+                </div>
+                <h3>Youth Sports League</h3>
+                <p>Basketball, volleyball, and badminton tournaments for youth aged 13-21 years old.</p>
+                <div class="program-details">
+                    <div class="detail-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>Every Saturday</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-clock"></i>
+                        <span>2:00 PM - 6:00 PM</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Barangay Court</span>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-block" onclick="registerProgram('Youth Sports')">
+                    <i class="fas fa-clipboard-check"></i> Join Now
+                </button>
+            </div>
+            
+            <div class="program-card youth" data-category="youth">
+                <div class="program-header">
+                    <div class="program-icon">
+                        <i class="fas fa-laptop-code"></i>
+                    </div>
+                    <div class="program-badge active">Ongoing</div>
+                </div>
+                <h3>Computer Literacy Program</h3>
+                <p>Free basic computer skills training for youth and young adults.</p>
+                <div class="program-details">
+                    <div class="detail-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>Mon-Wed-Fri</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-clock"></i>
+                        <span>1:00 PM - 4:00 PM</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Computer Lab</span>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-block" onclick="registerProgram('Computer Literacy')">
+                    <i class="fas fa-clipboard-check"></i> Enroll Now
+                </button>
+            </div>
+            
+            <div class="program-card youth education" data-category="youth education">
+                <div class="program-header">
+                    <div class="program-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="program-badge active">Ongoing</div>
+                </div>
+                <h3>Scholarship Program</h3>
+                <p>Educational assistance for deserving students from elementary to college level.</p>
+                <div class="program-details">
+                    <div class="detail-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>Applications Open</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-clock"></i>
+                        <span>Office Hours</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Education Office</span>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-block" onclick="applyScholarship()">
+                    <i class="fas fa-file-alt"></i> Apply Now
+                </button>
+            </div>
+            
+            <!-- Senior Citizens -->
+            <div class="program-card senior" data-category="senior">
+                <div class="program-header">
+                    <div class="program-icon">
+                        <i class="fas fa-wheelchair"></i>
+                    </div>
+                    <div class="program-badge active">Ongoing</div>
+                </div>
+                <h3>Senior Citizen Benefits</h3>
+                <p>Monthly social pension, discount privileges assistance, and regular check-ups.</p>
+                <div class="program-details">
+                    <div class="detail-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>Every 1st Week</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-clock"></i>
+                        <span>9:00 AM - 3:00 PM</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Senior Citizens Hall</span>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-block" onclick="registerSenior()">
+                    <i class="fas fa-user-check"></i> Register Benefits
+                </button>
+            </div>
+            
+            <div class="program-card senior" data-category="senior">
+                <div class="program-header">
+                    <div class="program-icon">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <div class="program-badge active">Ongoing</div>
+                </div>
+                <h3>Elderly Social Dining</h3>
+                <p>Weekly social gathering with free lunch and entertainment for senior citizens.</p>
+                <div class="program-details">
+                    <div class="detail-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>Every Friday</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-clock"></i>
+                        <span>11:00 AM - 1:00 PM</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Multi-purpose Hall</span>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-block" onclick="registerProgram('Elderly Dining')">
+                    <i class="fas fa-clipboard-check"></i> Join Gathering
+                </button>
+            </div>
+            
+            <!-- Livelihood Programs -->
+            <div class="program-card livelihood" data-category="livelihood">
+                <div class="program-header">
+                    <div class="program-icon">
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                    <div class="program-badge active">Ongoing</div>
+                </div>
+                <h3>Urban Gardening</h3>
+                <p>Learn urban gardening techniques and receive free seeds and seedlings.</p>
+                <div class="program-details">
+                    <div class="detail-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>Every Saturday</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-clock"></i>
+                        <span>7:00 AM - 9:00 AM</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Community Garden</span>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-block" onclick="registerProgram('Urban Gardening')">
+                    <i class="fas fa-clipboard-check"></i> Join Workshop
+                </button>
+            </div>
+            
+            <div class="program-card livelihood" data-category="livelihood">
+                <div class="program-header">
+                    <div class="program-icon">
+                        <i class="fas fa-cookie-bite"></i>
+                    </div>
+                    <div class="program-badge upcoming">Upcoming</div>
+                </div>
+                <h3>Food Processing Training</h3>
+                <p>Learn food preservation and processing to start small home-based businesses.</p>
+                <div class="program-details">
+                    <div class="detail-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>Starts Feb 1</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-clock"></i>
+                        <span>9:00 AM - 12:00 PM</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Livelihood Center</span>
+                    </div>
+                </div>
+                <button class="btn btn-secondary btn-block" onclick="registerProgram('Food Processing')">
+                    <i class="fas fa-bell"></i> Get Notified
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Registration Modal -->
+    <div id="registrationModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeRegistrationModal()">&times;</span>
+            <h2 id="modalProgramTitle">Program Registration</h2>
+            <form id="registrationForm">
+                <div class="form-group">
+                    <label for="participantName">Full Name:</label>
+                    <input type="text" id="participantName" required 
+                           value="{{ current_user.full_name or current_user.username }}" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label for="participantAge">Age:</label>
+                    <input type="number" id="participantAge" required min="1" max="120">
+                </div>
+                
+                <div class="form-group">
+                    <label for="participantContact">Contact Number:</label>
+                    <input type="tel" id="participantContact" required 
+                           placeholder="Your contact number">
+                </div>
+                
+                <div class="form-group">
+                    <label for="participantAddress">Address:</label>
+                    <input type="text" id="participantAddress" required 
+                           value="{{ current_user.address or '' }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="additionalInfo">Additional Information:</label>
+                    <textarea id="additionalInfo" rows="3" 
+                              placeholder="Any additional information or special requirements..."></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeRegistrationModal()">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check"></i> Submit Registration
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .category-nav {
+        display: flex;
+        gap: 0.5rem;
+        margin: 2rem 0;
+        flex-wrap: wrap;
+    }
+    
+    .category-btn {
+        padding: 0.75rem 1.5rem;
+        border: 2px solid #e2e8f0;
+        background: white;
+        border-radius: 50px;
+        cursor: pointer;
+        font-weight: 500;
+        color: #4a5568;
+        transition: all 0.3s;
+    }
+    
+    .category-btn:hover {
+        border-color: #667eea;
+        color: #667eea;
+    }
+    
+    .category-btn.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-color: transparent;
+    }
+    
+    .programs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 2rem;
+        margin-top: 1rem;
+    }
+    
+    .program-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+    }
+    
+    .program-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+    }
+    
+    .program-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+    
+    .program-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        color: #667eea;
+    }
+    
+    .program-badge {
+        padding: 0.35rem 1rem;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+    
+    .program-badge.active {
+        background: linear-gradient(135deg, #48bb7820 0%, #38a16920 100%);
+        color: #38a169;
+    }
+    
+    .program-badge.upcoming {
+        background: linear-gradient(135deg, #ed893620 0%, #dd6b2020 100%);
+        color: #dd6b20;
+    }
+    
+    .program-card h3 {
+        color: #2d3748;
+        margin-bottom: 1rem;
+        font-size: 1.3rem;
+    }
+    
+    .program-card p {
+        color: #718096;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+    }
+    
+    .program-details {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .detail-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: #4a5568;
+        font-size: 0.9rem;
+    }
+    
+    .detail-item i {
+        color: #a0aec0;
+        width: 16px;
+    }
+    
+    .btn-block {
+        width: 100%;
+    }
+</style>
+
+<script>
+    let currentProgram = '';
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        // Filter programs by category
+        const categoryBtns = document.querySelectorAll('.category-btn');
+        const programCards = document.querySelectorAll('.program-card');
+        
+        categoryBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Remove active class from all buttons
+                categoryBtns.forEach(b => b.classList.remove('active'));
+                // Add active class to clicked button
+                this.classList.add('active');
+                
+                const category = this.getAttribute('data-category');
+                
+                // Show/hide program cards
+                programCards.forEach(card => {
+                    if (category === 'all' || card.getAttribute('data-category').includes(category)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+    });
+    
+    function registerProgram(programName) {
+        currentProgram = programName;
+        document.getElementById('modalProgramTitle').textContent = `Register for ${programName}`;
+        document.getElementById('registrationModal').style.display = 'block';
+        
+        // Clear form
+        document.getElementById('registrationForm').reset();
+        document.getElementById('participantName').value = '{{ current_user.full_name or current_user.username }}';
+        document.getElementById('participantAddress').value = '{{ current_user.address or "" }}';
+    }
+    
+    function closeRegistrationModal() {
+        document.getElementById('registrationModal').style.display = 'none';
+        currentProgram = '';
+    }
+    
+    function applyScholarship() {
+        alert('Scholarship application form will be available soon. Please visit the Education Office for more information.');
+    }
+    
+    function registerSenior() {
+        alert('Senior citizen registration is done at the Barangay Hall. Please bring valid ID and proof of age.');
+    }
+    
+    // Handle registration form submission
+    document.getElementById('registrationForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = {
+            program: currentProgram,
+            name: document.getElementById('participantName').value,
+            age: document.getElementById('participantAge').value,
+            contact: document.getElementById('participantContact').value,
+            address: document.getElementById('participantAddress').value,
+            additionalInfo: document.getElementById('additionalInfo').value
+        };
+        
+        // Validate age
+        if (formData.age < 1 || formData.age > 120) {
+            alert('Please enter a valid age');
+            return;
+        }
+        
+        // Validate phone number
+        const phoneRegex = /^09[0-9]{9}$/;
+        if (!phoneRegex.test(formData.contact.replace(/\D/g, ''))) {
+            alert('Please enter a valid Philippine mobile number (09xxxxxxxxx)');
+            return;
+        }
+        
+        try {
+            // In a real application, you would send this to your backend
+            // For now, we'll just show a success message
+            alert(`Successfully registered for ${currentProgram}! You will receive a confirmation message.`);
+            closeRegistrationModal();
+        } catch (error) {
+            console.error('Registration error:', error);
+            alert('Error submitting registration. Please try again.');
+        }
+    });
+</script>
+{% endblock %}
