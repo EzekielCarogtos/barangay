@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ service_type }} - PRINT</title>
+    <style>
+        /* Print-specific styles */
+        @media print {
+            @page {
+                margin: 0;
+                size: A4;
+            }
+            
+            body {
+                margin: 0;
+                padding: 20mm;
+                font-family: 'Times New Roman', Times, serif;
+                background: white !important;
+                color: black !important;
+            }
+            
+            .no-print {
+                display: none !important;
+            }
+            
+            a {
+                color: black !important;
+                text-decoration: none !important;
+            }
+            
+            .print-only {
+                display: block !important;
+            }
+        }
+        
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            margin: 0;
+            padding: 40px;
+            color: #000;
+            background: white;
+        }
+        
+        .container {
+            max-width: 210mm;
+            margin: 0 auto;
+            border: 2px solid #000;
+            padding: 40px;
+            position: relative;
+            min-height: 297mm;
+            box-sizing: border-box;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 3px double #000;
+            padding-bottom: 20px;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .header h2 {
+            font-size: 20px;
+            margin: 10px 0 0;
+            color: #333;
+        }
+        
+        .document-id {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            text-align: right;
+            font-size: 14px;
+        }
+        
+        .content {
+            margin: 40px 0;
+            line-height: 1.8;
+        }
+        
+        .content p {
+            margin: 20px 0;
+            font-size: 16px;
+            text-align: justify;
+        }
+        
+        .recipient {
+            margin: 40px 0;
+            padding: 20px;
+            border: 1px solid #000;
+            background: #f9f9f9;
+        }
+        
+        .signatures {
+            margin-top: 80px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .signature-box {
+            text-align: center;
+            width: 45%;
+        }
+        
+        .signature-line {
+            width: 200px;
+            height: 1px;
+            background: #000;
+            margin: 40px auto 10px;
+        }
+        
+        .stamp {
+            position: absolute;
+            bottom: 40px;
+            left: 40px;
+            border: 2px solid red;
+            padding: 10px 20px;
+            transform: rotate(-15deg);
+            color: red;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        .footer {
+            position: absolute;
+            bottom: 20px;
+            width: calc(100% - 80px);
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+            border-top: 1px solid #ccc;
+            padding-top: 10px;
+        }
+        
+        .print-controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+        
+        .print-controls button {
+            display: block;
+            width: 100%;
+            padding: 10px 20px;
+            margin: 5px 0;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .print-controls button:hover {
+            background: #45a049;
+        }
+        
+        .print-controls .close-btn {
+            background: #f44336;
+        }
+        
+        .print-controls .close-btn:hover {
+            background: #d32f2f;
+        }
+        
+        .watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 120px;
+            color: rgba(0,0,0,0.05);
+            font-weight: bold;
+            pointer-events: none;
+            user-select: none;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Watermark -->
+    <div class="watermark">OFFICIAL</div>
+    
+    <!-- Print Controls -->
+    <div class="print-controls no-print">
+        <button onclick="window.print()">
+            🖨️ Print Document
+        </button>
+        <button onclick="window.close()" class="close-btn">
+            ❌ Close Window
+        </button>
+        <button onclick="location.href='{{ url_for('documents') }}'" style="background: #2196F3;">
+            📄 Back to Documents
+        </button>
+    </div>
+    
+    <!-- Document Content -->
+    <div class="container">
+        <!-- Document ID -->
+        <div class="document-id">
+            <strong>Document ID:</strong> {{ document_id }}<br>
+            <strong>Date Issued:</strong> {{ issuance_date }}
+        </div>
+        
+        <!-- Header -->
+        <div class="header">
+            <h1>REPUBLIC OF THE PHILIPPINES</h1>
+            <h2>OFFICE OF THE BARANGAY COUNCIL</h2>
+            <h2>{{ barangay_name }}</h2>
+            <h3 style="margin-top: 20px; color: #000;">{{ service_type }}</h3>
+        </div>
+        
+        <!-- Content -->
+        <div class="content">
+            <p style="text-align: center; font-style: italic;">
+                <strong>TO WHOM IT MAY CONCERN:</strong>
+            </p>
+            
+            <p>This is to certify that <strong>{{ user_name }}</strong>, 
+            of legal age, Filipino, and a bonafide resident of {{ user_address }}, 
+            is known to this office to be a person of good moral character 
+            and has no derogatory record in this barangay.</p>
+            
+            <p>This {{ service_type }} is issued upon the request of the above-named 
+            person for the purpose of <strong>{{ purpose }}</strong>.</p>
+            
+            <p>This certification is valid for six (6) months from the date of issue 
+            unless sooner revoked.</p>
+            
+            <p>Issued this <strong>{{ today_date }}</strong> at {{ barangay_name }}, 
+            for whatever legal purpose it may serve.</p>
+        </div>
+        
+        <!-- Recipient Info -->
+        <div class="recipient">
+            <p><strong>RECIPIENT INFORMATION:</strong></p>
+            <p><strong>Name:</strong> {{ user_name }}</p>
+            <p><strong>Address:</strong> {{ user_address }}</p>
+            <p><strong>Document ID:</strong> {{ document_id }}</p>
+            <p><strong>Valid Until:</strong> {{ expiry_date }}</p>
+        </div>
+        
+        <!-- Signatures -->
+        <div class="signatures">
+            <div class="signature-box">
+                <div class="signature-line"></div>
+                <p><strong>{{ processed_by }}</strong><br>
+                Barangay Official</p>
+            </div>
+            
+            <div class="signature-box">
+                <div class="signature-line"></div>
+                <p><strong>{{ barangay_captain }}</strong><br>
+                Barangay Captain</p>
+            </div>
+        </div>
+        
+        <!-- Official Stamp -->
+        <div class="stamp">
+            OFFICIAL SEAL<br>
+            {{ barangay_name }}
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>*** This document is computer-generated and requires the official seal and signature ***</p>
+            <p>Verification: Scan QR code or visit barangay office | Reference: {{ document_id }}</p>
+        </div>
+    </div>
+
+    <script>
+        // Auto print when page loads
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                window.print();
+            }, 1000);
+        });
+        
+        // After print, close window or redirect
+        window.addEventListener('afterprint', function() {
+            setTimeout(() => {
+                if (confirm('Print completed. Close this window?')) {
+                    window.close();
+                }
+            }, 500);
+        });
+    </script>
+</body>
+</html>

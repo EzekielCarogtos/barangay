@@ -57,6 +57,11 @@
                     <i class="fas fa-hand-holding-heart"></i> Programs
                 </a>
                 
+                <!-- ADDED: My Documents Link -->
+                <a href="{{ url_for('documents') }}" class="nav-link {% if request.path == '/documents' %}active{% endif %}">
+                    <i class="fas fa-file-alt"></i> My Documents
+                </a>
+                
                 {% if current_user.role == 'admin' %}
                 <a href="{{ url_for('admin_dashboard') }}" class="nav-link admin-panel-btn">
                     <i class="fas fa-cog"></i> Admin Panel
@@ -77,53 +82,50 @@
     
     <!-- ADMIN NAVIGATION (Shows only on admin pages) -->
     {% if request.path.startswith('/admin') %}
-    <!-- ADMIN NAVIGATION (Shows only on admin pages) -->
-{% if request.path.startswith('/admin') %}
-<nav class="navbar admin-navbar">
-    <div class="navbar-container">
-        <a href="{{ url_for('admin_dashboard') }}" class="navbar-brand admin-brand">
-            <i class="fas fa-cog"></i>
-            Admin Dashboard
-        </a>
-        
-        <div class="navbar-nav">
-            <span class="nav-welcome admin-welcome">
-                <i class="fas fa-user-shield"></i> Admin: {{ current_user.username }}
-            </span>
-            
-            <!-- Admin Navigation Links -->
-            <a href="{{ url_for('admin_dashboard') }}" class="nav-link {% if request.path == '/admin/dashboard' or request.path == '/admin/' %}active{% endif %}">
-                <i class="fas fa-tachometer-alt"></i> Dashboard
+    <nav class="navbar admin-navbar">
+        <div class="navbar-container">
+            <a href="{{ url_for('admin_dashboard') }}" class="navbar-brand admin-brand">
+                <i class="fas fa-cog"></i>
+                Admin Dashboard
             </a>
             
-            <a href="{{ url_for('admin_requests') }}" class="nav-link {% if 'admin/requests' in request.path %}active{% endif %}">
-                <i class="fas fa-tasks"></i> Requests
-            </a>
-            
-            <a href="{{ url_for('admin_reports') }}" class="nav-link {% if 'admin/reports' in request.path %}active{% endif %}">
-                <i class="fas fa-flag"></i> Reports
-            </a>
-            
-            <a href="{{ url_for('admin_users') }}" class="nav-link {% if 'admin/users' in request.path %}active{% endif %}">
-                <i class="fas fa-users"></i> Users
-            </a>
-            
-            <a href="{{ url_for('admin_announcements') }}" class="nav-link {% if 'admin/announcements' in request.path %}active{% endif %}">
-                <i class="fas fa-bullhorn"></i> Announcements
-            </a>
-            
-            <a href="{{ url_for('admin_analytics') }}" class="nav-link {% if 'admin/analytics' in request.path %}active{% endif %}">
-                <i class="fas fa-chart-bar"></i> Analytics
-            </a>
-            
-            <!-- Only Logout -->
-            <a href="{{ url_for('logout') }}" class="nav-link logout-btn">
-                <i class="fas fa-sign-out-alt"></i> Logout
-            </a>
+            <div class="navbar-nav">
+                <span class="nav-welcome admin-welcome">
+                    <i class="fas fa-user-shield"></i> Admin: {{ current_user.username }}
+                </span>
+                
+                <!-- Admin Navigation Links -->
+                <a href="{{ url_for('admin_dashboard') }}" class="nav-link {% if request.path == '/admin/dashboard' or request.path == '/admin/' %}active{% endif %}">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                
+                <a href="{{ url_for('admin_requests') }}" class="nav-link {% if 'admin/requests' in request.path %}active{% endif %}">
+                    <i class="fas fa-tasks"></i> Requests
+                </a>
+                
+                <a href="{{ url_for('admin_reports') }}" class="nav-link {% if 'admin/reports' in request.path %}active{% endif %}">
+                    <i class="fas fa-flag"></i> Reports
+                </a>
+                
+                <a href="{{ url_for('admin_users') }}" class="nav-link {% if 'admin/users' in request.path %}active{% endif %}">
+                    <i class="fas fa-users"></i> Users
+                </a>
+                
+                <a href="{{ url_for('admin_announcements') }}" class="nav-link {% if 'admin/announcements' in request.path %}active{% endif %}">
+                    <i class="fas fa-bullhorn"></i> Announcements
+                </a>
+                
+                <a href="{{ url_for('admin_analytics') }}" class="nav-link {% if 'admin/analytics' in request.path %}active{% endif %}">
+                    <i class="fas fa-chart-bar"></i> Analytics
+                </a>
+                
+                <!-- Only Logout -->
+                <a href="{{ url_for('logout') }}" class="nav-link logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
         </div>
-    </div>
-</nav>
-{% endif %}
+    </nav>
     {% endif %}
     
     {% endif %}

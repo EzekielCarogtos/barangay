@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, jsonify, redirect, url_for, flash, session
+from flask import Flask, render_template, request, jsonify, redirect, url_for, flash, session, send_file
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 import json
 import os
@@ -9,6 +9,8 @@ import matplotlib.pyplot as plt
 from datetime import datetime
 import base64
 from io import BytesIO
+import pdfkit
+from jinja2 import Template
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'barangay-system-secret-key-2024'
@@ -252,31 +254,6 @@ def logout():
         print(f"ERROR during logout: {str(e)}")
         flash('Error during logout', 'error')
         return redirect(url_for('login'))
-
-# Force logout route for debugging
-@app.route('/force-logout')
-def force_logout():
-    """Force logout for debugging"""
-    logout_user()
-    session.clear()
-    response = redirect(url_for('login'))
-    response.delete_cookie('session')
-    response.delete_cookie('remember_token')
-    flash('Force logged out! All sessions cleared.', 'success')
-    return response
-
-# Clear browser cache route
-@app.route('/clear-cache')
-def clear_cache():
-    """Clear browser cache and session"""
-    logout_user()
-    session.clear()
-    response = redirect(url_for('login'))
-    response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
-    response.headers['Pragma'] = 'no-cache'
-    response.headers['Expires'] = '0'
-    flash('Cache cleared! Please login again.', 'success')
-    return response
 
 # Announcements Routes
 @app.route('/announcements')
@@ -668,6 +645,15 @@ def update_request(request_id):
             req['admin_notes'] = data.get('notes', '')
             req['processed_by'] = current_user.username
             req['processed_at'] = datetime.now().isoformat()
+            
+            # If approved, generate document ID
+            if data['status'] == 'approved' and 'document_id' not in req:
+                from datetime import datetime, timedelta
+                doc_id = f"DOC-{datetime.now().strftime('%Y%m%d')}-{request_id:03d}"
+                req['document_id'] = doc_id
+                req['issuance_date'] = datetime.now().isoformat()
+                req['expiry_date'] = (datetime.now() + timedelta(days=180)).isoformat()
+            
             break
     
     save_requests(requests)
@@ -888,11 +874,158 @@ def delete_announcement(announcement_id):
         print(f"Error deleting announcement: {str(e)}")
         return jsonify({'success': False, 'message': f'Error deleting announcement: {str(e)}'}), 500
 
+# ============================================
+# DOCUMENT PRINTING & DOWNLOAD ROUTES
+# ============================================
+
+@app.route('/documents')
+@login_required
+def documents():
+    """User's documents page"""
+    requests = load_requests()
+    user_documents = []
+    
+    for req in requests:
+        if req.get('user_id') == current_user.id and req.get('status') == 'approved':
+            # Format dates nicely
+            req_copy = req.copy()
+            
+            # Convert dates to readable format
+            if 'date' in req_copy:
+                req_copy['formatted_date'] = format_date(req_copy['date'])
+            if 'processed_at' in req_copy:
+                req_copy['formatted_processed'] = format_date(req_copy['processed_at'])
+            if 'issuance_date' in req_copy:
+                req_copy['formatted_issuance'] = format_date(req_copy['issuance_date'])
+            if 'expiry_date' in req_copy:
+                req_copy['formatted_expiry'] = format_date(req_copy['expiry_date'])
+            
+            user_documents.append(req_copy)
+    
+    # Sort by date (newest first)
+    user_documents.sort(key=lambda x: x.get('date', ''), reverse=True)
+    
+    return render_template('services/documents.html', documents=user_documents)
+
+@app.route('/view_document/<int:request_id>')
+@login_required
+def view_document(request_id):
+    """View document template"""
+    requests = load_requests()
+    request_data = next((r for r in requests if r['id'] == request_id), None)
+    
+    if not request_data:
+        flash('Document not found', 'error')
+        return redirect(url_for('documents'))
+    
+    # Check if user owns this document or is admin
+    if request_data.get('user_id') != current_user.id and current_user.role != 'admin':
+        flash('Access denied', 'error')
+        return redirect(url_for('documents'))
+    
+    # Check if document is approved
+    if request_data.get('status') != 'approved':
+        flash('Document not approved yet', 'error')
+        return redirect(url_for('documents'))
+    
+    # Get user info
+    users = load_users()
+    user_info = next((u for u in users if u['id'] == request_data['user_id']), {})
+    
+    # Format dates
+    from datetime import datetime
+    today = datetime.now().strftime("%B %d, %Y")
+    
+    # Prepare document data
+    document_data = {
+        'document_id': request_data.get('document_id', f"DOC-{request_id:03d}"),
+        'service_type': request_data.get('service_type', '').replace('_', ' ').title(),
+        'user_name': user_info.get('full_name', request_data.get('username', '')),
+        'user_address': user_info.get('address', 'Not specified'),
+        'purpose': request_data.get('details', ''),
+        'issuance_date': format_date(request_data.get('issuance_date', '')),
+        'expiry_date': format_date(request_data.get('expiry_date', '')),
+        'today_date': today,
+        'barangay_name': 'BARANGAY SAN JOSE',
+        'barangay_captain': 'JUAN DELA CRUZ',
+        'processed_by': request_data.get('processed_by', 'Barangay Official')
+    }
+    
+    return render_template('services/document_template.html', **document_data)  # FIXED PATH
+
+@app.route('/print_document/<int:request_id>')
+@login_required
+def print_document(request_id):
+    """Print document directly"""
+    requests = load_requests()
+    request_data = next((r for r in requests if r['id'] == request_id), None)
+    
+    if not request_data:
+        flash('Document not found', 'error')
+        return redirect(url_for('documents'))
+    
+    # Check if user owns this document or is admin
+    if request_data.get('user_id') != current_user.id and current_user.role != 'admin':
+        flash('Access denied', 'error')
+        return redirect(url_for('documents'))
+    
+    # Check if document is approved
+    if request_data.get('status') != 'approved':
+        flash('Document not approved yet', 'error')
+        return redirect(url_for('documents'))
+    
+    # Get user info
+    users = load_users()
+    user_info = next((u for u in users if u['id'] == request_data['user_id']), {})
+    
+    # Format dates
+    from datetime import datetime
+    today = datetime.now().strftime("%B %d, %Y")
+    
+    # Prepare document data
+    document_data = {
+        'document_id': request_data.get('document_id', f"DOC-{request_id:03d}"),
+        'service_type': request_data.get('service_type', '').replace('_', ' ').title(),
+        'user_name': user_info.get('full_name', request_data.get('username', '')),
+        'user_address': user_info.get('address', 'Not specified'),
+        'purpose': request_data.get('details', ''),
+        'issuance_date': format_date(request_data.get('issuance_date', '')),
+        'expiry_date': format_date(request_data.get('expiry_date', '')),
+        'today_date': today,
+        'barangay_name': 'BARANGAY SAN JOSE',
+        'barangay_captain': 'JUAN DELA CRUZ',
+        'processed_by': request_data.get('processed_by', 'Barangay Official')
+    }
+    
+    return render_template('services/print_template.html', **document_data)  # FIXED PATH
+
+@app.route('/download_document/<int:request_id>')
+@login_required
+def download_document(request_id):
+    """Download document as PDF (placeholder)"""
+    # For now, redirect to print page
+    # In a real implementation, you would generate PDF using pdfkit or similar
+    flash('PDF download feature will be available soon. Please use print function.', 'info')
+    return redirect(url_for('print_document', request_id=request_id))
+
+def format_date(date_string):
+    """Format ISO date string to readable format"""
+    if not date_string:
+        return "Not specified"
+    
+    try:
+        from datetime import datetime
+        dt = datetime.fromisoformat(date_string.replace('Z', '+00:00'))
+        return dt.strftime("%B %d, %Y")
+    except:
+        return date_string
+
 if __name__ == '__main__':
     # Create directories if they don't exist
     os.makedirs('data', exist_ok=True)
     os.makedirs('templates/admin', exist_ok=True)
     os.makedirs('templates/services', exist_ok=True)
+    # REMOVED: os.makedirs('templates/documents', exist_ok=True)
     os.makedirs('static/css', exist_ok=True)
     os.makedirs('static/js', exist_ok=True)
     
@@ -981,6 +1114,7 @@ if __name__ == '__main__':
     print("Admin login: username='admin', password='admin123'")
     print("=" * 60)
     print("Admin Dashboard: http://127.0.0.1:5000/admin/dashboard")
+    print("Documents Page: http://127.0.0.1:5000/documents")
     print("=" * 60)
     
     app.run(debug=True, port=5000)

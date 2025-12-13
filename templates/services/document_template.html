@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ service_type }} - {{ document_id }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 2rem;
+        }
+        
+        .document-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .document-header {
+            padding: 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            border-bottom: 5px solid #4a5568;
+        }
+        
+        .document-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+        }
+        
+        .document-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .document-body {
+            padding: 3rem;
+        }
+        
+        .document-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .info-value {
+            font-size: 1.1rem;
+            color: #2d3748;
+            padding: 0.75rem 1rem;
+            background: #f8fafc;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .document-content {
+            background: #f8f9ff;
+            padding: 2.5rem;
+            border-radius: 10px;
+            margin-bottom: 3rem;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .document-content h2 {
+            color: #2d3748;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 0.75rem;
+        }
+        
+        .purpose-text {
+            font-size: 1.1rem;
+            color: #4a5568;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+        
+        .official-stamp {
+            text-align: center;
+            margin: 3rem 0;
+            padding: 2rem;
+            border-top: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .stamp-box {
+            display: inline-block;
+            padding: 2rem 4rem;
+            border: 3px dashed #667eea;
+            border-radius: 10px;
+            background: #f8f9ff;
+            position: relative;
+        }
+        
+        .stamp-box::before {
+            content: "OFFICIAL STAMP";
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #667eea;
+            color: white;
+            padding: 0.25rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        
+        .stamp-signature {
+            margin-top: 1rem;
+            text-align: center;
+        }
+        
+        .signature-line {
+            width: 300px;
+            height: 1px;
+            background: #333;
+            margin: 0 auto 0.5rem;
+        }
+        
+        .signature-name {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #2d3748;
+        }
+        
+        .signature-title {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+        
+        .document-footer {
+            padding: 2rem;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .footer-left {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .qr-code {
+            width: 120px;
+            height: 120px;
+            background: #f0f4ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 3rem;
+            color: #667eea;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .btn {
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+        
+        .watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 8rem;
+            color: rgba(102, 126, 234, 0.05);
+            font-weight: bold;
+            pointer-events: none;
+            user-select: none;
+        }
+        
+        @media print {
+            body {
+                padding: 0;
+                background: white;
+            }
+            
+            .document-container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            
+            .action-buttons,
+            .btn {
+                display: none !important;
+            }
+            
+            .watermark {
+                opacity: 0.1;
+            }
+            
+            @page {
+                margin: 20mm;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+            
+            .document-body {
+                padding: 1.5rem;
+            }
+            
+            .document-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .document-footer {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .footer-left {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Watermark -->
+    <div class="watermark">OFFICIAL</div>
+    
+    <div class="document-container">
+        <!-- Header -->
+        <div class="document-header">
+            <h1><i class="fas fa-file-contract"></i> {{ service_type }}</h1>
+            <p>Official Document - {{ barangay_name }}</p>
+        </div>
+        
+        <!-- Body -->
+        <div class="document-body">
+            <!-- Document Info -->
+            <div class="document-info">
+                <div class="info-item">
+                    <div class="info-label">Document ID</div>
+                    <div class="info-value">{{ document_id }}</div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">Issuance Date</div>
+                    <div class="info-value">{{ issuance_date }}</div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">Valid Until</div>
+                    <div class="info-value">{{ expiry_date }}</div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">Issued To</div>
+                    <div class="info-value">{{ user_name }}</div>
+                </div>
+            </div>
+            
+            <!-- Purpose/Content -->
+            <div class="document-content">
+                <h2>Document Details</h2>
+                <div class="purpose-text">
+                    <p><strong>To Whom It May Concern:</strong></p>
+                    <p>This is to certify that <strong>{{ user_name }}</strong>, residing at <strong>{{ user_address }}</strong>, 
+                    has been issued this {{ service_type }} on {{ issuance_date }}.</p>
+                    
+                    <p><strong>Purpose:</strong> {{ purpose }}</p>
+                    
+                    <p>This document is valid until <strong>{{ expiry_date }}</strong> and should be presented when required 
+                    by concerned authorities.</p>
+                    
+                    <p style="margin-top: 2rem;">Issued this <strong>{{ today_date }}</strong> at {{ barangay_name }}.</p>
+                </div>
+            </div>
+            
+            <!-- Official Stamp & Signature -->
+            <div class="official-stamp">
+                <div class="stamp-box">
+                    <i class="fas fa-stamp" style="font-size: 3rem; color: #667eea;"></i>
+                    <div class="stamp-signature">
+                        <div class="signature-line"></div>
+                        <div class="signature-name">{{ barangay_captain }}</div>
+                        <div class="signature-title">Barangay Captain</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Verification Section -->
+            <div style="background: #f0fff4; padding: 1.5rem; border-radius: 8px; margin-top: 2rem; border-left: 4px solid #48bb78;">
+                <h3 style="color: #22543d; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-shield-alt"></i> Document Verification
+                </h3>
+                <p style="color: #38a169; font-size: 0.9rem;">
+                    This document can be verified at {{ barangay_name }} office or through our online portal.
+                    Reference ID: <strong>{{ document_id }}</strong>
+                </p>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="document-footer">
+            <div class="footer-left">
+                <p style="color: #718096; font-size: 0.9rem;">
+                    <strong>Note:</strong> This is an official document. Any alterations will render it invalid.
+                </p>
+                <div class="action-buttons">
+                    <button onclick="window.print()" class="btn btn-primary">
+                        <i class="fas fa-print"></i> Print Document
+                    </button>
+                    <button onclick="window.close()" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Close
+                    </button>
+                </div>
+            </div>
+            <div class="qr-code">
+                <i class="fas fa-qrcode"></i>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto print option (optional)
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('print') === 'true') {
+            window.print();
+        }
+        
+        // Add keyboard shortcut for printing (Ctrl+P)
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
+                e.preventDefault();
+                window.print();
+            }
+        });
+        
+        // Show print dialog when document loads (optional)
+        window.addEventListener('load', function() {
+            // Uncomment to auto-open print dialog
+            // window.print();
+        });
+    </script>
+</body>
+</html>
